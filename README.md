@@ -8,6 +8,18 @@ BookNest is a full-stack online bookstore web application built with **React.js*
 - **Backend:** Python, Django, Django REST Framework, Django CORS Headers
 - **Database:** SQLite (local development), PostgreSQL-ready via `dj-database-url`
 
+## 🚀 Live Deployment
+
+| Service | Platform | Live Link |
+|---|---|---|
+| Frontend | Vercel | [Visit BookNest](https://frontend-flame-five-70.vercel.app/) |
+| Backend | Render | [Backend Server](https://booknest-backend-v6oe.onrender.com/) |
+| REST API | Render | [Books API](https://booknest-backend-v6oe.onrender.com/api/books/) |
+| API Health | Render | [Health Check](https://booknest-backend-v6oe.onrender.com/api/health/) |
+| Admin Panel | Render | [Django Admin](https://booknest-backend-v6oe.onrender.com/admin/) |
+| Database | Render | PostgreSQL |
+
+
 ## Project Structure
 
 ```text
