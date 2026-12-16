@@ -315,3 +315,20 @@ class SellerOrderListView(APIView):
         )
         serializer = OrderSerializer(orders, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def patch(self, request, pk):
+        order = get_object_or_404(
+            Order.objects.filter(items__book__seller=request.user).distinct(),
+            pk=pk,
+        )
+        new_status = request.data.get('status')
+        valid_statuses = [choice[0] for choice in Order.STATUS_CHOICES]
+        if new_status not in valid_statuses:
+            return Response(
+                {'detail': f'Invalid status. Choose from: {", ".join(valid_statuses)}'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        order.status = new_status
+        order.save(update_fields=['status', 'updated_at'])
+        return Response(OrderSerializer(order).data, status=status.HTTP_200_OK)

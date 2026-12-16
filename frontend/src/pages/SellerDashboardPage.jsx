@@ -125,6 +125,18 @@ export default function SellerDashboardPage() {
     }
   };
 
+  const handleOrderStatusChange = async (orderId, newStatus) => {
+    try {
+      const response = await api.patch(`/seller/orders/${orderId}/`, { status: newStatus });
+      setOrders((currentOrders) =>
+        currentOrders.map((order) => order.id === orderId ? response.data : order)
+      );
+      showToast('Order status updated.', 'success');
+    } catch (err) {
+      showToast(err.response?.data?.detail || 'Could not update order status.', 'error');
+    }
+  };
+
   if (loading) return <LoadingSpinner message="Loading Seller Hub..." />;
 
   return (
@@ -333,7 +345,16 @@ export default function SellerDashboardPage() {
                       </td>
                       <td className="fw-semibold">₹{Number(ord.total_amount).toFixed(2)}</td>
                       <td>
-                        <span className="badge bg-secondary">{ord.status}</span>
+                        <select
+                          className="form-select form-select-sm"
+                          value={ord.status}
+                          onChange={(e) => handleOrderStatusChange(ord.id, e.target.value)}
+                          aria-label={`Status for order ${ord.order_number}`}
+                        >
+                          {['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'].map((statusOption) => (
+                            <option key={statusOption} value={statusOption}>{statusOption}</option>
+                          ))}
+                        </select>
                       </td>
                     </tr>
                   ))}

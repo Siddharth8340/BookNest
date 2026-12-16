@@ -30,4 +30,5 @@ urlpatterns = [
     path('seller/books/', SellerBookListCreateView.as_view(), name='seller-book-list'),
     path('seller/books/<int:pk>/', SellerBookDetailView.as_view(), name='seller-book-detail'),
     path('seller/orders/', SellerOrderListView.as_view(), name='seller-order-list'),
+    path('seller/orders/<int:pk>/', SellerOrderListView.as_view(), name='seller-order-detail'),
 ]
