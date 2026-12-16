@@ -16,9 +16,16 @@ DEBUG = os.environ.get('DEBUG', 'True').lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+    for host in os.environ.get(
+        'ALLOWED_HOSTS',
+        'localhost,127.0.0.1,.vercel.app,.onrender.com',
+    ).split(',')
     if host.strip()
 ]
+
+VERCEL_URL = os.environ.get('VERCEL_URL')
+if VERCEL_URL and VERCEL_URL not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(VERCEL_URL)
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -134,6 +141,11 @@ CORS_ALLOWED_ORIGINS = [
 if DEBUG:
     CORS_ALLOWED_ORIGIN_REGEXES = [
         r'^http://(localhost|127\.0\.0\.1):\d+$',
+        r'^https://[a-zA-Z0-9-]+\.vercel\.app$',
+    ]
+else:
+    CORS_ALLOWED_ORIGIN_REGEXES = [
+        r'^https://[a-zA-Z0-9-]+\.vercel\.app$',
     ]
 
 CORS_ALLOW_CREDENTIALS = True

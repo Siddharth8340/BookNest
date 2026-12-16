@@ -8,6 +8,7 @@ def api_health_check(request):
 
 
 urlpatterns = [
+    path('', api_health_check, name='api-root'),
     path('admin/', admin.site.urls),
     path('api/health/', api_health_check, name='api-health'),
     path('api/accounts/', include('accounts.urls')),
