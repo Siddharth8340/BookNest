@@ -1,0 +1,542 @@
+{
+  "1": {
+    "title": "The Alchemist",
+    "author": "Paulo Coelho",
+    "category": "Fiction",
+    "isbn": "",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/15075893-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "2": {
+    "title": "To Kill a Mockingbird",
+    "author": "Harper Lee",
+    "category": "Fiction",
+    "isbn": "1572701900",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/14351077-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "3": {
+    "title": "1984",
+    "author": "George Orwell",
+    "category": "Fiction",
+    "isbn": "3962725296",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/9267242-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "4": {
+    "title": "The Midnight Library",
+    "author": "Matt Haig",
+    "category": "Fiction",
+    "isbn": "1101949449",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/10313767-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "5": {
+    "title": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "category": "Fiction",
+    "isbn": "0648570509",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/14348537-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "6": {
+    "title": "The Great Gatsby",
+    "author": "F. Scott Fitzgerald",
+    "category": "Fiction",
+    "isbn": "9781081296049",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/10590366-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "7": {
+    "title": "The Kite Runner",
+    "author": "Khaled Hosseini",
+    "category": "Fiction",
+    "isbn": "9788478888474",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/14846827-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "8": {
+    "title": "Wings of Fire",
+    "author": "A. P. J. Abdul Kalam",
+    "category": "Non-Fiction",
+    "isbn": "9788173715181",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/9153819-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "9": {
+    "title": "The Jungle Book",
+    "author": "Rudyard Kipling",
+    "category": "Children",
+    "isbn": "0613867564",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/3344204-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "10": {
+    "title": "The Silent Patient",
+    "author": "Alex Michaelides",
+    "category": "Fiction",
+    "isbn": "8417918035",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/9407338-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "11": {
+    "title": "The Shadow of the Wind",
+    "author": "Carlos Ruiz Zafon",
+    "category": "Fiction",
+    "isbn": "9780143034902",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/10107706-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "12": {
+    "title": "Jane Eyre",
+    "author": "Charlotte Bronte",
+    "category": "Fiction",
+    "isbn": "9781843175711",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/8235363-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "13": {
+    "title": "Brave New World",
+    "author": "Aldous Huxley",
+    "category": "Fiction",
+    "isbn": "0099518473",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/8231823-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "14": {
+    "title": "The Book Thief",
+    "author": "Markus Zusak",
+    "category": "Fiction",
+    "isbn": "8496735044",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/15267110-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "15": {
+    "title": "Life of Pi",
+    "author": "Yann Martel",
+    "category": "Fiction",
+    "isbn": "8856630370",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/12840573-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "16": {
+    "title": "A Gentleman in Moscow",
+    "author": "Amor Towles",
+    "category": "Fiction",
+    "isbn": "9780735221673",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/11326818-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "17": {
+    "title": "Grit",
+    "author": "Angela Duckworth",
+    "category": "Non-Fiction",
+    "isbn": "1442397136",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/7438753-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "18": {
+    "title": "The Secret History",
+    "author": "Donna Tartt",
+    "category": "Fiction",
+    "isbn": "0141035218",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/744854-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "19": {
+    "title": "Atomic Habits",
+    "author": "James Clear",
+    "category": "Non-Fiction",
+    "isbn": "9780593207093",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/12539702-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "20": {
+    "title": "Sapiens: A Brief History of Humankind",
+    "author": "Yuval Noah Harari",
+    "category": "Non-Fiction",
+    "isbn": "9780063422018",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/8634250-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "21": {
+    "title": "Deep Work",
+    "author": "Cal Newport",
+    "category": "Non-Fiction",
+    "isbn": "1455586676",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/7988607-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "22": {
+    "title": "The Psychology of Money",
+    "author": "Morgan Housel",
+    "category": "Non-Fiction",
+    "isbn": "8408246127",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/10389354-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "23": {
+    "title": "Thinking, Fast and Slow",
+    "author": "Daniel Kahneman",
+    "category": "Non-Fiction",
+    "isbn": "9787508633558",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/13290711-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "24": {
+    "title": "Educated",
+    "author": "Tara Westover",
+    "category": "Non-Fiction",
+    "isbn": "9123893656",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/8314077-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "25": {
+    "title": "Man’s Search for Meaning",
+    "author": "Viktor E. Frankl",
+    "category": "Non-Fiction",
+    "isbn": "",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/15353380-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "26": {
+    "title": "Zero to One",
+    "author": "Peter Thiel",
+    "category": "Non-Fiction",
+    "isbn": "9783593501604",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/9002334-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "27": {
+    "title": "Ikigai",
+    "author": "Hector Garcia & Francesc Miralles",
+    "category": "Non-Fiction",
+    "isbn": "9789390085354",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/11300391-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "28": {
+    "title": "Cosmos",
+    "author": "Carl Sagan",
+    "category": "Non-Fiction",
+    "isbn": "9788377858820",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/8283901-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "29": {
+    "title": "Quiet",
+    "author": "Susan Cain",
+    "category": "Non-Fiction",
+    "isbn": "0141029196",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/7079753-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "30": {
+    "title": "The 7 Habits of Highly Effective People",
+    "author": "Stephen R. Covey",
+    "category": "Non-Fiction",
+    "isbn": "1982137274",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/10079937-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "31": {
+    "title": "Charlotte’s Web",
+    "author": "E. B. White",
+    "category": "Children",
+    "isbn": "",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/8461797-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "32": {
+    "title": "Matilda",
+    "author": "Roald Dahl",
+    "category": "Children",
+    "isbn": "1447925661",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/12889769-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "33": {
+    "title": "Charlie and the Chocolate Factory",
+    "author": "Roald Dahl",
+    "category": "Children",
+    "isbn": "8420426083",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/12459564-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "34": {
+    "title": "The Little Prince",
+    "author": "Antoine de Saint-Exupery",
+    "category": "Children",
+    "isbn": "8490019029",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/13578797-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "35": {
+    "title": "Percy Jackson & the Lightning Thief",
+    "author": "Rick Riordan",
+    "category": "Children",
+    "isbn": "9780786838653",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/15090298-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "36": {
+    "title": "Anne of Green Gables",
+    "author": "L. M. Montgomery",
+    "category": "Children",
+    "isbn": "1736610651",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/15281900-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "37": {
+    "title": "The Secret Garden",
+    "author": "Frances Hodgson Burnett",
+    "category": "Children",
+    "isbn": "9781074566227",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/12622062-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "38": {
+    "title": "Winnie-the-Pooh",
+    "author": "A. A. Milne",
+    "category": "Children",
+    "isbn": "1405224525",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/8610816-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "39": {
+    "title": "Alice’s Adventures in Wonderland",
+    "author": "Lewis Carroll",
+    "category": "Children",
+    "isbn": "",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/10527843-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "40": {
+    "title": "The Chronicles of Narnia: Lion, Witch & Wardrobe",
+    "author": "C. S. Lewis",
+    "category": "Children",
+    "isbn": "9780064471046",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/9321348-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "41": {
+    "title": "Swami and Friends",
+    "author": "R. K. Narayan",
+    "category": "Children",
+    "isbn": "0434496138",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/7240802-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "42": {
+    "title": "The Hobbit",
+    "author": "J. R. R. Tolkien",
+    "category": "Children",
+    "isbn": "9780007680863",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/15415957-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "43": {
+    "title": "Maus",
+    "author": "Art Spiegelman",
+    "category": "Comics",
+    "isbn": "9722903004",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/6280337-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "44": {
+    "title": "Persepolis",
+    "author": "Marjane Satrapi",
+    "category": "Comics",
+    "isbn": "9780375714573",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/229236-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "45": {
+    "title": "Watchmen",
+    "author": "Alan Moore",
+    "category": "Comics",
+    "isbn": "0606357424",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/7774899-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "46": {
+    "title": "Tintin: The Secret of the Unicorn",
+    "author": "Herge",
+    "category": "Comics",
+    "isbn": "9781405206228",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/755211-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "47": {
+    "title": "Asterix the Gaul",
+    "author": "Rene Goscinny",
+    "category": "Comics",
+    "isbn": "9780752866055",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/12992923-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "48": {
+    "title": "Batman: Year One",
+    "author": "Frank Miller",
+    "category": "Comics",
+    "isbn": "9781401207526",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/749310-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "49": {
+    "title": "Calvin and Hobbes: Essential",
+    "author": "Bill Watterson",
+    "category": "Comics",
+    "isbn": "9780836218053",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/8231840-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "50": {
+    "title": "Spider-Man: Blue",
+    "author": "Jeph Loeb",
+    "category": "Comics",
+    "isbn": "9780785110712",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/535727-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "51": {
+    "title": "Amulet: The Stonekeeper",
+    "author": "Kazu Kibuishi",
+    "category": "Comics",
+    "isbn": "9780439846813",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/14649651-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "52": {
+    "title": "Nimona",
+    "author": "ND Stevenson",
+    "category": "Comics",
+    "isbn": "",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/10541789-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  },
+  "53": {
+    "title": "Amar Chitra Katha: Mahabharata",
+    "author": "Anant Pai",
+    "category": "Comics",
+    "isbn": "8175082739",
+    "edition": "",
+    "image": "/covers/custom/amar-chitra-katha-mahabharata-e49fe70ece.svg",
+    "source_type": "custom-generated",
+    "status": "verified"
+  },
+  "54": {
+    "title": "Scott Pilgrim’s Precious Little Life",
+    "author": "Bryan Lee O’Malley",
+    "category": "Comics",
+    "isbn": "",
+    "edition": "",
+    "image": "https://covers.openlibrary.org/b/id/960258-L.jpg?default=false",
+    "source_type": "original",
+    "status": "verified"
+  }
+}
