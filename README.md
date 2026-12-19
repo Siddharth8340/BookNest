@@ -42,7 +42,7 @@ BookNest/
 ### 1. Backend Setup (Django)
 
 ```powershell
-cd C:\Users\siddh\.gemini\antigravity\scratch\BookNest\backend
+cd backend
 .\venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate
@@ -57,7 +57,7 @@ VITE_API_BASE_URL=http://localhost:8000
 ```
 Then run:
 ```powershell
-cd C:\Users\siddh\.gemini\antigravity\scratch\BookNest\frontend
+cd frontend
 npm install
 npm run dev
 ```
