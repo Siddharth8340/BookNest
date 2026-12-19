@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -7,13 +7,10 @@ import './LoginPage.css';
 function getRedirectTarget(user, fromPath) {
   if (!user) return '/';
   if (user.is_staff) return '/admin';
-  if (user.role === 'seller') return '/seller';
 
-  const blockedForBuyer = ['/login', '/register', '/admin', '/seller'];
-  if (fromPath && !blockedForBuyer.includes(fromPath)) {
-    return fromPath;
-  }
-  return '/';
+  const blockedTargets = ['/login', '/register', '/admin', '/seller'];
+  if (fromPath && !blockedTargets.includes(fromPath)) return fromPath;
+  return user.role === 'seller' ? '/seller' : '/';
 }
 
 export default function LoginPage() {
@@ -24,7 +21,7 @@ export default function LoginPage() {
 
   const initialRole = location.state?.preferredRole === 'seller' ? 'seller' : 'buyer';
   const [role, setRole] = useState(initialRole);
-  const [formData, setFormData] = useState({ username: '', password: '' });
+  const [formData, setFormData] = useState(() => ({ username: initialRole === 'seller' ? 'Priya' : 'Arjun', password: 'secret123' }));
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -41,6 +38,7 @@ export default function LoginPage() {
   const handleRoleSwitch = (nextRole) => {
     setRole(nextRole);
     setError('');
+    setFormData({ username: nextRole === 'seller' ? 'Priya' : 'Arjun', password: 'secret123' });
   };
 
   const handleQuickFill = (targetRole) => {
@@ -142,6 +140,11 @@ export default function LoginPage() {
               </button>
             </div>
 
+            <div className="bn-login-intro mb-4">
+              <h2 className="h4 mb-1">{role === 'seller' ? 'Sign in to Seller Hub' : 'Sign in as Reader'}</h2>
+              <p className="text-muted small mb-0">{role === 'seller' ? 'Access your book listings, seller orders, and sales dashboard.' : 'Enter your BookNest username and password to continue.'}</p>
+            </div>
+
             {error && (
               <div className="alert alert-danger py-2 small" role="alert">
                 <i className="fas fa-exclamation-circle me-2" />
@@ -225,33 +228,14 @@ export default function LoginPage() {
               </button>
             </form>
 
-            <div
-              className="mt-4 p-3 rounded small"
-              style={{ backgroundColor: 'var(--bn-cream)' }}
-            >
-              <div className="fw-semibold mb-2" style={{ color: 'var(--bn-navy)' }}>
-                Quick Demo Accounts
+            <div className="bn-demo-account mt-4 p-3 rounded small">
+              <div className="bn-demo-copy">
+                <span>Demo {role === 'seller' ? 'Seller' : 'Reader'} account</span>
+                <code>{role === 'seller' ? 'Priya' : 'Arjun'} / secret123</code>
               </div>
-              <div className="d-flex flex-wrap gap-2 mb-2">
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary btn-sm flex-fill"
-                  onClick={() => handleQuickFill('buyer')}
-                >
-                  Use Reader (<code>Arjun</code>)
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary btn-sm flex-fill"
-                  onClick={() => handleQuickFill('seller')}
-                >
-                  Use Seller (<code>Priya</code>)
-                </button>
-              </div>
-              <div className="text-muted" style={{ fontSize: '0.8rem' }}>
-                Reader: <code>Arjun</code> / <code>secret123</code> &bull; Seller:{' '}
-                <code>Priya</code> / <code>secret123</code>
-              </div>
+              <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => handleQuickFill(role)}>
+                Fill
+              </button>
             </div>
 
             <p className="text-center small text-muted mt-4 mb-0">

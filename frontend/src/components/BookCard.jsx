@@ -41,7 +41,7 @@ export default function BookCard({ book }) {
         {book.is_bestseller && (
           <span
             className={`badge position-absolute top-0 ${book.is_signed ? 'end-0' : 'start-0'} m-2 px-2 py-1`}
-            style={{ backgroundColor: 'var(--bn-orange)', color: 'var(--bn-navy-dark)' }}
+            style={{ backgroundColor: 'var(--bn-orange)', color: '#fff' }}
           >
             Bestseller
           </span>

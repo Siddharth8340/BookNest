@@ -1,7 +1,10 @@
 import axios from 'axios';
 import Cookies from 'js-cookie';
 
-export const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+export const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '')
+  .trim()
+  .replace(/\/+$/, '')
+  .replace(/\/api(?:\/.*)?$/, '');
 const API_BASE_URL = `${BASE_URL}/api`;
 const ACCESS_COOKIE = 'booknest_access';
 const REFRESH_COOKIE = 'booknest_refresh';

@@ -563,3 +563,92 @@ main { min-height: 55vh; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* BookNest reference screen palette and layout */
+:root {
+  --bn-navy: #243449;
+  --bn-navy-dark: #17263e;
+  --bn-navy-light: #394c6b;
+  --bn-cream: #f8f8fd;
+  --bn-cream-dark: #eef0f9;
+  --bn-orange: #48618e;
+  --bn-orange-hover: #3d527b;
+  --bn-border: #b9bfd5;
+  --bn-muted: #59647a;
+  --bn-shadow-sm: 0 1px 2px rgb(50 30 20 / 3%);
+  --bn-shadow-md: 0 8px 24px rgb(50 30 20 / 6%);
+  --bn-shadow-lg: 0 16px 40px rgb(50 30 20 / 9%);
+}
+body { background: #f8f8fd; color: #241e1b; }
+h1, h2, h3, h4, h5, h6 { color: #243449; }
+.bn-navbar { background: #fff; box-shadow: none; border-bottom: 1px solid #d7d9e8; }
+.bn-navbar .container { min-height: 64px; }
+.bn-brand-icon { background: #48618e; color: #fff; box-shadow: none; border-radius: 7px !important; }
+.bn-nav-link.active { color: #48618e !important; background: #dfe3f5 !important; }
+.btn-bn-primary, .btn-bn-accent { background: #48618e; color: #fff; }
+.btn-bn-primary:hover, .btn-bn-primary:focus, .btn-bn-accent:hover, .btn-bn-accent:focus { background: #3d527b; color: #fff; }
+.btn-bn-outline { color: #48618e; border-color: #b4bdd8; }
+.btn-bn-outline:hover { color: #fff; background: #48618e; }
+.bn-card, .bn-category-card, .bn-testimonial-card, .bn-stat-card { border-color: #b9bfd5; border-radius: 9px; box-shadow: none; }
+.bn-card:hover, .bn-category-card:hover { transform: none; box-shadow: 0 5px 16px rgb(50 30 20 / 6%); }
+.form-control, .form-select { border-color: #b9bfd5; border-radius: 6px; }
+.form-control:focus, .form-select:focus { border-color: #5b739c; box-shadow: 0 0 0 .18rem rgb(159 49 13 / 12%); }
+.btn { border-radius: 6px; }
+
+.bn-login-page { min-height: calc(100vh - 64px); display: flex; align-items: center; padding-top: 2rem !important; padding-bottom: 2rem !important; }
+.bn-login-page > .row { width: 100%; }
+.bn-login-page .col-md-7 { max-width: 432px; }
+.bn-login-page .bn-card { border: 1px solid #b9bfd5; border-radius: 13px; padding: 2rem !important; box-shadow: none; }
+.bn-login-page .bn-card > .text-center { display: none; }
+.bn-login-page .form-label { color: #243449; }
+.bn-login-page .form-control { min-height: 39px; }
+.bn-login-page .input-group .btn { border-color: #b9bfd5; }
+.bn-login-page [role=tablist] { margin-bottom: 1.5rem !important; border-color: #b9bfd5 !important; border-radius: 6px !important; }
+.bn-login-page [role=tab] { min-height: 34px; font-size: .8rem; }
+.bn-login-page form + .mt-4 { border: 1px solid #b9bfd5; background: #f0f1fa !important; }
+.bn-login-page form + .mt-4 > .fw-semibold { display: none; }
+.bn-login-page form + .mt-4 .d-flex { justify-content: flex-end; margin: 0 !important; }
+.bn-login-page form + .mt-4 .d-flex button { flex: 0 0 auto !important; }
+.bn-login-page form + .mt-4 .text-muted { margin-top: -2.5rem; width: calc(100% - 52px); color: #241e1b !important; }
+
+.bn-explore { max-width: 1320px; }
+.bn-explore .bn-explore-heading h1 { letter-spacing: -.025em; }
+.bn-explore .bn-filter-panel { border-radius: 9px; }
+.bn-explore .bn-filter-panel .form-select { min-height: 40px; border-radius: 6px; }
+.bn-explore .bn-book-grid { --bs-gutter-x: 1.5rem; --bs-gutter-y: 1.5rem; }
+.bn-explore .bn-result-count { color: #59647a; }
+
+.bn-book-card { border-color: #b9bfd5; border-radius: 9px; box-shadow: none; }
+.bn-book-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(50 30 20 / 8%); border-color: #b4bdd8; }
+.bn-book-card .bn-book-cover-wrap { height: 286px; padding: 1rem; background: #f0f1fa; }
+.bn-book-card .bn-book-cover-img { max-height: 260px; box-shadow: 0 4px 10px rgb(30 20 15 / 12%); }
+.bn-book-card .bn-category-pill { background: #eef0fb; color: #34415d; }
+.bn-signed-shelf { border: 1px solid #b9bfd5; border-radius: 9px; background: #fff0df; box-shadow: none; }
+.bn-shelf-kicker { color: #087e81; letter-spacing: 0; text-transform: none; }
+.bn-signed-join { border-color: #d8cfc5; border-radius: 8px; }
+
+.bn-book-details .bn-card { border-radius: 9px; box-shadow: none; }
+.bn-book-details .bn-detail-cover { min-height: 490px; border: 0; border-radius: 6px; background: #f3f0e9; }
+.bn-book-details .bn-detail-cover img { max-height: 460px !important; box-shadow: none !important; }
+.bn-book-details h1 { letter-spacing: -.025em; }
+
+.bn-seller-dashboard .bn-stat-card { border-radius: 9px; box-shadow: none; }
+.bn-seller-dashboard .bn-card { box-shadow: none; }
+
+@media (max-width: 767.98px) {
+  .bn-login-page .bn-card { padding: 1.4rem !important; }
+  .bn-book-details .bn-detail-cover { min-height: 320px; }
+}
+.bn-login-intro h2 { letter-spacing: -.02em; }
+.bn-login-intro p { line-height: 1.55; color: #59647a !important; }
+.bn-login-page .bn-demo-account { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border: 1px solid #b9bfd5; background: #f0f1fa; }
+.bn-login-page .bn-demo-copy { display: grid; gap: .15rem; }
+.bn-login-page .bn-demo-copy code { color: #241e1b; }
+.bn-login-page .bn-demo-account .btn { min-height: 28px; padding: .15rem .55rem; color: #48618e; border-color: #b9bfd5; background: white; }
+.bn-login-page form + .bn-demo-account { margin-top: 1.25rem !important; }
+.bn-navbar-login .navbar-toggler, .bn-navbar-login .navbar-collapse { display: none !important; }
+.bn-visitor-link { color: #243449; font-size: .82rem; font-weight: 650; }
+.bn-visitor-link:hover { color: #48618e; }
+
+.bn-badge-count { color: #fff; }
+

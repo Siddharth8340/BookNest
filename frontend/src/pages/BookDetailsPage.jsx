@@ -100,7 +100,7 @@ export default function BookDetailsPage() {
               {book.is_bestseller && (
                 <span
                   className="badge"
-                  style={{ backgroundColor: 'var(--bn-orange)', color: 'var(--bn-navy-dark)' }}
+                  style={{ backgroundColor: 'var(--bn-orange)', color: '#fff' }}
                 >
                   Bestseller
                 </span>

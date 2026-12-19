@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useToast } from '../context/ToastContext';
 import './Navbar.css';
 
-export default function Navbar() {
+function Navbar() {
   const { user, isAuthenticated, isAdmin, isSeller, logout } = useAuth();
   const { cart, resetLocalCart } = useCart();
   const { wishlistItems } = useWishlist();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isLoginPage = location.pathname === '/login';
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -41,7 +43,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="navbar navbar-expand-lg bn-navbar py-2">
+    <nav className={`navbar navbar-expand-lg bn-navbar py-2 ${isLoginPage ? "bn-navbar-login" : ""}`}>
       <div className="container">
         <Link className="navbar-brand bn-brand" to="/" onClick={closeMenus}>
           <span className="bn-brand-icon">
@@ -49,6 +51,12 @@ export default function Navbar() {
           </span>
           <span>BookNest</span>
         </Link>
+
+        {isLoginPage && (
+          <Link className="bn-visitor-link ms-auto" to="/books">
+            <i className="fas fa-arrow-left me-2" />Browse books as visitor
+          </Link>
+        )}
 
         <button
           className="navbar-toggler border-0"
@@ -66,7 +74,13 @@ export default function Navbar() {
           id="booknestNavbar"
         >
           <ul className="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
-            <li className="nav-item">
+            {isAuthenticated && (
+              <li className="nav-item">
+                <NavLink className="nav-link bn-nav-link" to="/orders" onClick={closeMenus}>
+                  My Orders
+                </NavLink>
+              </li>
+            )}            <li className="nav-item">
               <NavLink className="nav-link bn-nav-link" to="/" end onClick={closeMenus}>
                 Home
               </NavLink>
@@ -276,3 +290,5 @@ export default function Navbar() {
     </nav>
   );
 }
+
+export default Navbar;
