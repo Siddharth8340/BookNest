@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import LoadingSpinner from '../components/LoadingSpinner';
+import './CartPage.css';
 
 export default function CartPage() {
   const { cart, cartLoading, updateQuantity, removeFromCart, clearCart } = useCart();
@@ -9,7 +10,7 @@ export default function CartPage() {
   if (cartLoading) return <LoadingSpinner message="Loading your shopping cart..." />;
 
   return (
-    <div className="container py-5 fade-in-up">
+    <div className="container py-5 fade-in-up bn-cart-page">
       <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
           <h1 className="mb-1">Shopping Cart</h1>
@@ -45,7 +46,7 @@ export default function CartPage() {
             <div className="d-flex flex-column gap-3">
               {cart.items.map((item) => (
                 <div
-                  className="bn-card p-3 d-flex flex-column flex-sm-row align-items-sm-center gap-3"
+                  className="bn-card bn-cart-row p-3 d-flex flex-column flex-sm-row align-items-sm-center gap-3"
                   key={item.id}
                 >
                   <Link to={`/books/${item.book.id}`} className="flex-shrink-0">
@@ -115,7 +116,7 @@ export default function CartPage() {
           </div>
 
           <div className="col-lg-4">
-            <div className="bn-card p-4">
+            <div className="bn-card bn-cart-summary p-4">
               <h5 className="mb-3">Order Summary</h5>
               <div className="d-flex justify-content-between mb-2 small">
                 <span className="text-muted">Items ({cart.total_items})</span>

@@ -1,0 +1,38 @@
+.bn-book-card {
+  position: relative;
+  border-color: #e8e1d5;
+  border-radius: 18px;
+}
+.bn-book-card { transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease; }
+.bn-book-card:hover { transform: translateY(-6px); box-shadow: 0 18px 38px rgb(23 43 77 / 12%); border-color: #d9cbb5; }
+
+.bn-book-card .bn-book-cover-wrap {
+  height: 286px;
+  padding: 1.25rem 1.5rem;
+  background: radial-gradient(ellipse at 50% 80%, #e5d8c3, transparent 53%), linear-gradient(145deg, #fbf8f1, #eee7da);
+}
+
+.bn-book-card .bn-book-cover-img {
+  max-height: 238px;
+  border-radius: 5px 12px 12px 5px;
+  box-shadow: 8px 12px 24px rgb(23 43 77 / 22%);
+}
+
+.bn-book-card .bn-category-pill {
+  max-width: 72%;
+}
+
+.bn-signed-badge { position: absolute; top: 12px; left: 12px; z-index: 1; padding: .35rem .65rem; border: 1px solid #ead3aa; border-radius: 999px; background: #fff7e7; color: #815417; font-size: .72rem; font-weight: 750; }
+
+.bn-book-card h6 { line-height: 1.4; }
+.bn-book-card .btn { min-height: 40px; }
+.bn-book-card .bn-price { font-size: 1.1rem; }
+.bn-book-card .bn-rating { color: #ad7227; }
+.bn-book-card .bn-category-pill { background: #f8f4ec; }
+.bn-book-card .bn-wishlist-float { transition: transform .2s ease, background .2s ease, color .2s ease; }
+.bn-book-card .bn-wishlist-float:hover { transform: scale(1.08); }
+
+@media (max-width: 575.98px) {
+  .bn-book-card .bn-book-cover-wrap { height: 245px; }
+  .bn-book-card .bn-book-cover-img { max-height: 205px; }
+}

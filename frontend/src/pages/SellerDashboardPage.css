@@ -1,0 +1,20 @@
+.bn-seller-dashboard .bn-stat-card { min-height: 112px; border-radius: 16px; }
+.bn-seller-dashboard .bn-stat-card h3 { letter-spacing: -.04em; }
+.bn-seller-dashboard .bn-card { border-radius: 17px; }
+.bn-seller-dashboard .table thead th { color: #69717d; font-size: .75rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
+.bn-seller-dashboard .table > :not(caption) > * > * { padding: .9rem .7rem; }
+.bn-seller-dashboard .modal-content { border-radius: 18px; }
+.bn-seller-dashboard .nav-pills .nav-link { padding: .7rem 1rem; border-radius: 11px; }
+.bn-seller-kicker { display: block; margin-bottom: .35rem; color: #9a6b36; font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.bn-sales-chart { display: flex; align-items: end; gap: .8rem; height: 190px; padding: 1rem .25rem 0; border-bottom: 1px solid var(--bn-border); }
+.bn-sales-day { display: flex; flex: 1; min-width: 0; height: 100%; flex-direction: column; align-items: center; justify-content: end; gap: .55rem; }
+.bn-sales-bar { display: block; width: min(34px, 75%); min-height: 4px; border-radius: 7px 7px 2px 2px; background: linear-gradient(180deg, #e6a45e, #b87936); }
+.bn-sales-day small { color: var(--bn-muted); font-size: .72rem; }
+.bn-top-book { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid #f0ede7; }
+.bn-top-book:last-child { border-bottom: 0; }
+.bn-top-book strong { color: var(--bn-navy); white-space: nowrap; }
+.bn-status-dot { display: inline-block; flex: 0 0 9px; width: 9px; height: 9px; margin-right: .55rem; border-radius: 50%; background: #94a3b8; }
+.bn-status-dot-placed { background: #e6a45e; }
+.bn-status-dot-shipped { background: #5284d3; }
+.bn-status-dot-delivered { background: #35a66a; }
+.bn-status-dot-cancelled { background: #d05c5c; }

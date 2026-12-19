@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 import LoadingSpinner from '../components/LoadingSpinner';
+import './WishlistPage.css';
 
 export default function WishlistPage() {
   const { wishlistItems, wishlistLoading, removeFromWishlist } = useWishlist();
@@ -17,7 +18,7 @@ export default function WishlistPage() {
   };
 
   return (
-    <div className="container py-5 fade-in-up">
+    <div className="container py-5 fade-in-up bn-wishlist-page">
       <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
           <h1 className="mb-1">My Wishlist</h1>

@@ -30,43 +30,37 @@ class OrderCreateView(APIView):
 
         total_amount = 0
         for item in cart_items:
-            if item.quantity > item.book.stock:
-                return Response(
-                    {
-                        'detail': (
-                            f'Insufficient stock for "{item.book.title}". '
-                            f'Only {item.book.stock} left.'
-                        )
-                    },
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
+            if item.book.availability != 'In Stock':
+                return Response({'detail': f'"{item.book.title}" is out of stock.'}, status=status.HTTP_400_BAD_REQUEST)
             total_amount += item.book.price * item.quantity
 
         data = serializer.validated_data
         order = Order.objects.create(
             user=request.user,
-            full_name=data['full_name'].strip(),
-            email=data['email'].strip(),
-            phone=data['phone'].strip(),
+            full_name=(data.get('full_name') or request.user.get_full_name() or request.user.username).strip(),
+            phone=data.get('phone', '').strip(),
             address=data['address'].strip(),
-            city=data['city'].strip(),
-            state=data['state'].strip(),
-            postal_code=data['postal_code'].strip(),
+            city=data.get('city', '').strip(),
+            state=data.get('state', '').strip(),
+            pincode=(data.get('pincode') or data.get('postal_code', '')).strip(),
             payment_method=data['payment_method'],
             total_amount=total_amount,
-            status='Confirmed' if data['payment_method'] != 'Cash on Delivery' else 'Pending',
+            status='placed',
+            is_paid=data['payment_method'] != 'COD',
         )
 
         for item in cart_items:
             OrderItem.objects.create(
                 order=order,
                 book=item.book,
+                seller=item.book.seller,
                 book_title=item.book.title,
+                book_author=item.book.author,
+                book_image=item.book.imageUrl,
+                book_price=item.book.price,
                 quantity=item.quantity,
-                price=item.book.price,
+                status='placed',
             )
-            item.book.stock -= item.quantity
-            item.book.save(update_fields=['stock', 'updated_at'])
 
         cart.items.all().delete()
 
@@ -104,3 +98,16 @@ class OrderDetailView(APIView):
             )
         serializer = OrderSerializer(order)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class OrderCancelView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        order = get_object_or_404(Order, pk=pk, user=request.user)
+        if not OrderSerializer(order).data['can_cancel']:
+            return Response({'detail': 'Only placed orders can be cancelled.'}, status=status.HTTP_400_BAD_REQUEST)
+        order.status = 'cancelled'
+        order.save(update_fields=['status', 'updated_at'])
+        order.items.update(status='cancelled')
+        return Response(OrderSerializer(order).data, status=status.HTTP_200_OK)

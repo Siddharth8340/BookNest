@@ -23,8 +23,7 @@ BookNest/
 │   │   ├── App.jsx
 │   │   └── main.jsx
 │   ├── package.json
-│   ├── vercel.json
-│   └── .env.example
+│   └── vercel.json
 ├── backend/
 │   ├── booknest/               # Django settings & root URLs
 │   ├── accounts/               # Registration, login, logout, profile APIs
@@ -33,8 +32,7 @@ BookNest/
 │   ├── orders/                 # Order & OrderItem models and checkout APIs
 │   ├── dashboard/              # Admin dashboard stats & CRUD APIs
 │   ├── manage.py
-│   ├── requirements.txt
-│   └── .env.example
+│   └── requirements.txt
 ├── .gitignore
 └── README.md
 ```

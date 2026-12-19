@@ -5,6 +5,8 @@ import BookCard from '../components/BookCard';
 import CategoryCard from '../components/CategoryCard';
 import SearchBar from '../components/SearchBar';
 import LoadingSpinner from '../components/LoadingSpinner';
+import SignedBooksStrip from '../components/SignedBooksStrip';
+import './HomePage.css';
 
 const TESTIMONIALS = [
   {
@@ -30,26 +32,39 @@ const TESTIMONIALS = [
   },
 ];
 
+function getResults(response) {
+  const data = response?.data;
+  if (Array.isArray(data)) return data;
+  return Array.isArray(data?.results) ? data.results : [];
+}
+
 export default function HomePage() {
   const [featuredBooks, setFeaturedBooks] = useState([]);
   const [bestsellers, setBestsellers] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [catalogUnavailable, setCatalogUnavailable] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     let active = true;
     const loadHomeData = async () => {
       try {
-        const [featuredRes, bestsellerRes, catRes] = await Promise.all([
+        const [featuredResult, bestsellerResult, catalogResult, categoriesResult] = await Promise.allSettled([
           api.get('/books/?featured=true'),
           api.get('/books/?bestseller=true'),
+          api.get('/books/?page_size=8&ordering=-rating'),
           api.get('/categories/'),
         ]);
+        const featured = featuredResult.status === 'fulfilled' ? getResults(featuredResult.value) : [];
+        const bestsellersList = bestsellerResult.status === 'fulfilled' ? getResults(bestsellerResult.value) : [];
+        const catalog = catalogResult.status === 'fulfilled' ? getResults(catalogResult.value) : [];
+        const categoryList = categoriesResult.status === 'fulfilled' ? getResults(categoriesResult.value) : [];
         if (active) {
-          setFeaturedBooks(featuredRes.data.slice(0, 4));
-          setBestsellers(bestsellerRes.data.slice(0, 4));
-          setCategories(catRes.data.slice(0, 6));
+          setCatalogUnavailable(catalogResult.status === 'rejected');
+          setFeaturedBooks((featured.length ? featured : catalog).slice(0, 4));
+          setBestsellers((bestsellersList.length ? bestsellersList : catalog).slice(0, 4));
+          setCategories(categoryList.slice(0, 6));
         }
       } catch (err) {
         console.error('Failed to load homepage data:', err);
@@ -72,7 +87,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="fade-in-up">
+    <div className="bn-home fade-in-up">
       {/* Hero Section */}
       <section className="container mt-4 mb-5">
         <div className="bn-hero">
@@ -82,7 +97,7 @@ export default function HomePage() {
                 <i className="fas fa-sparkles" />
                 Smart Book Discovery &amp; Curated Bookstore
               </span>
-              <h1 className="mb-3">Discover Your Next Favourite Book.</h1>
+              <h1 className="mb-3">A little more wonder, one page at a time.</h1>
               <p className="lead text-light opacity-75 mb-4" style={{ maxWidth: '580px' }}>
                 Explore handpicked bestsellers, technical handbooks, timeless fiction,
                 and personal growth classics—crafted for curious minds and lifelong readers.
@@ -137,11 +152,20 @@ export default function HomePage() {
         <LoadingSpinner message="Loading featured collections..." />
       ) : (
         <>
+          {catalogUnavailable && (
+            <div className="container" role="alert">
+              <div className="bn-home-api-error">
+                <i className="fas fa-circle-exclamation" aria-hidden="true" />
+                <span>The book catalog could not be loaded. Check that the Django server is running and its database matches the current project.</span>
+                <Link to="/books" className="btn btn-bn-outline btn-sm">Open catalog</Link>
+              </div>
+            </div>
+          )}
           {/* Featured Books */}
           <section className="container my-5">
             <div className="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
-              <div>
-                <span className="text-uppercase fw-bold small" style={{ color: 'var(--bn-orange-hover)' }}>
+              <div className="bn-section-heading">
+                <span className="bn-section-kicker">
                   Editor&apos;s Picks
                 </span>
                 <h2 className="mb-0">Featured Books</h2>
@@ -156,14 +180,15 @@ export default function HomePage() {
                   <BookCard book={book} />
                 </div>
               ))}
+              {!featuredBooks.length && <div className="col-12"><p className="bn-home-empty">No books are available yet. Browse the full catalog to see what&apos;s on the shelves.</p><Link to="/books" className="btn btn-bn-outline">Browse all books</Link></div>}
             </div>
           </section>
 
           {/* Popular Categories */}
           <section className="container my-5 py-2">
             <div className="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
-              <div>
-                <span className="text-uppercase fw-bold small" style={{ color: 'var(--bn-orange-hover)' }}>
+              <div className="bn-section-heading">
+                <span className="bn-section-kicker">
                   Curated Shelves
                 </span>
                 <h2 className="mb-0">Popular Categories</h2>
@@ -180,6 +205,10 @@ export default function HomePage() {
               ))}
             </div>
           </section>
+
+          <div className="container my-5">
+            <SignedBooksStrip />
+          </div>
 
           {/* Promotional Banner */}
           <section className="container my-5" id="about">
@@ -207,8 +236,8 @@ export default function HomePage() {
           {/* Bestselling Books */}
           <section className="container my-5">
             <div className="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
-              <div>
-                <span className="text-uppercase fw-bold small" style={{ color: 'var(--bn-orange-hover)' }}>
+              <div className="bn-section-heading">
+                <span className="bn-section-kicker">
                   Reader Favorites
                 </span>
                 <h2 className="mb-0">Bestselling Books</h2>
@@ -223,13 +252,14 @@ export default function HomePage() {
                   <BookCard book={book} />
                 </div>
               ))}
+              {!bestsellers.length && <div className="col-12"><p className="bn-home-empty">No books are available yet. Please check back soon.</p></div>}
             </div>
           </section>
 
           {/* Customer Testimonials */}
-          <section className="container my-5">
+          {/* <section className="container my-5">
             <div className="text-center mb-4">
-              <span className="text-uppercase fw-bold small" style={{ color: 'var(--bn-orange-hover)' }}>
+              <span className="bn-section-kicker">
                 Loved by Readers
               </span>
               <h2>What Our Customers Say</h2>
@@ -252,7 +282,7 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
-          </section>
+          </section> */}
         </>
       )}
     </div>

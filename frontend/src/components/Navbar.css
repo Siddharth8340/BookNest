@@ -1,0 +1,24 @@
+.bn-navbar { border-bottom-color: rgb(224 216 203 / 78%); }
+.bn-navbar { background-color: rgb(255 255 255 / 94%); box-shadow: 0 6px 24px rgb(23 43 77 / 5%); }
+.bn-navbar .bn-brand { letter-spacing: -.04em; }
+.bn-navbar .bn-brand-icon { border-radius: 13px; }
+.bn-navbar .bn-nav-link { font-size: .93rem; }
+.bn-navbar .bn-nav-link.active { color: var(--bn-navy) !important; background: #f5f1e9; }
+.bn-navbar .bn-icon-btn { background: #f7f4ee; }
+.bn-navbar .bn-icon-btn:hover { background: var(--bn-navy); }
+.bn-navbar .navbar-collapse > .d-flex { gap: .55rem !important; }
+.bn-navbar .container { min-height: 58px; }
+.bn-navbar .navbar-nav { align-items: center; }
+.bn-navbar .dropdown-menu { min-width: 220px; border-radius: 14px; padding: .45rem; }
+.bn-navbar .dropdown-item { border-radius: 9px; }
+.bn-navbar .dropdown-item:hover { background: #f7f3eb; }
+.bn-navbar .navbar-toggler { padding: .45rem; }
+.bn-navbar .navbar-toggler:focus { box-shadow: 0 0 0 .2rem rgb(23 43 77 / 14%); }
+
+@media (max-width: 991.98px) {
+  .bn-navbar .navbar-collapse.show { padding: .85rem 0 .5rem; }
+  .bn-navbar .navbar-nav { align-items: stretch; margin-bottom: .75rem; }
+  .bn-navbar .navbar-nav .bn-nav-link { padding: .65rem .8rem !important; }
+  .bn-navbar .navbar-collapse > .d-flex { justify-content: flex-start; }
+  .bn-navbar .navbar-nav { gap: .15rem; }
+}

@@ -1,14 +1,20 @@
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 from .models import UserProfile
+
+User = get_user_model()
 
 
 def get_user_role_info(user):
     profile, _ = UserProfile.objects.get_or_create(
         user=user,
-        defaults={'role': 'seller' if user.is_staff else 'buyer'},
+        defaults={'role': 'seller' if user.user_type == 'seller' else 'buyer'},
     )
+    expected = 'seller' if user.user_type == 'seller' else 'buyer'
+    if profile.role != expected:
+        profile.role = expected
+        profile.save(update_fields=['role', 'updated_at'])
     return profile
 
 

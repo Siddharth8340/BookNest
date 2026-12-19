@@ -1,0 +1,6 @@
+.bn-book-details .breadcrumb { color: #777d85; }
+.bn-book-details .bn-card { box-shadow: 0 14px 40px rgb(23 43 77 / 6%); }
+.bn-book-details .bn-detail-cover { display: grid; min-height: 420px; place-items: center; border-radius: 18px; background: linear-gradient(145deg, #f5efe4, #eae1d2); }
+.bn-book-details .bn-detail-cover img { max-height: 400px; }
+.bn-book-details h1 { letter-spacing: -.04em; }
+@media (max-width: 767.98px) { .bn-book-details .bn-detail-cover { min-height: 300px; } }

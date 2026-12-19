@@ -13,4 +13,5 @@ urlpatterns = [
     path('update/<int:pk>/', CartUpdateView.as_view(), name='cart-update'),
     path('remove/<int:pk>/', CartRemoveView.as_view(), name='cart-remove'),
     path('clear/', CartClearView.as_view(), name='cart-clear'),
+    path('items/<int:pk>/', CartUpdateView.as_view(), name='cart-item-update'),
 ]

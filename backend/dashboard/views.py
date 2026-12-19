@@ -1,334 +1,191 @@
+from datetime import timedelta
 from decimal import Decimal
-from django.contrib.auth.models import User
-from django.db.models import Sum
+
+from django.contrib.auth import get_user_model
+from django.db.models import Count, DecimalField, ExpressionWrapper, F, Q, Sum
+from django.db.models.functions import TruncDate
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.permissions import BasePermission, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.serializers import UserSerializer, get_user_role_info
-from books.models import Book, Category
-from books.serializers import BookSerializer, CategorySerializer
+from books.models import Book
+from books.serializers import BookSerializer, SellerBookSerializer
+from books.views import BookPagination
 from orders.models import Order, OrderItem
 from orders.serializers import OrderSerializer
+from users.serializers import UserSerializer
+
+User = get_user_model()
 
 
-class IsSellerOrAdmin(BasePermission):
-    """Allow access to sellers and administrators."""
-
+class IsSeller(BasePermission):
     def has_permission(self, request, view):
-        if not request.user or not request.user.is_authenticated:
-            return False
-        if request.user.is_staff:
-            return True
-        return get_user_role_info(request.user).role == 'seller'
+        return bool(request.user and request.user.is_authenticated and request.user.user_type == 'seller')
+
+
+def _items_for_seller(user):
+    return OrderItem.objects.filter(seller=user)
+
+
+class SellerDashboardView(APIView):
+    permission_classes = [IsSeller]
+
+    def get(self, request):
+        rows = _items_for_seller(request.user).exclude(order__status='cancelled').exclude(status='cancelled')
+        revenue = sum((row.book_price * row.quantity for row in rows), Decimal('0.00'))
+        today = timezone.localdate()
+        first_day = today - timedelta(days=6)
+        daily = rows.filter(created_at__date__gte=first_day).annotate(day=TruncDate('created_at')).values('day').annotate(total=Sum(ExpressionWrapper(F('book_price') * F('quantity'), output_field=DecimalField(max_digits=12, decimal_places=2))))
+        by_day = {row['day']: row['total'] or Decimal('0.00') for row in daily}
+        chart = [{'date': (first_day + timedelta(days=i)).isoformat(), 'total': str(by_day.get(first_day + timedelta(days=i), Decimal('0.00')))} for i in range(7)]
+        top_books = list(rows.values('book_title').annotate(units=Sum('quantity'), revenue=Sum(ExpressionWrapper(F('book_price') * F('quantity'), output_field=DecimalField(max_digits=12, decimal_places=2)))).order_by('-units')[:5])
+        item_status = list(_items_for_seller(request.user).values('status').annotate(items=Sum('quantity')).order_by('status'))
+        still_to_ship = Order.objects.filter(items__seller=request.user, items__status__in=['placed', 'shipped']).distinct().prefetch_related('items').order_by('-created_at')[:5]
+        return Response({
+            'total_books': Book.objects.filter(seller=request.user).count(),
+            'pending_orders': Order.objects.filter(items__seller=request.user, items__status='placed').distinct().count(),
+            'total_revenue': str(revenue),
+            'units_sold': rows.aggregate(total=Sum('quantity'))['total'] or 0,
+            'still_to_ship': OrderSerializer(still_to_ship, many=True).data,
+            'daily_sales': chart,
+            'top_books': top_books,
+            'items_by_status': item_status,
+        })
+
+
+class SellerBookListCreateView(APIView):
+    permission_classes = [IsSeller]
+
+    def get(self, request):
+        queryset = Book.objects.filter(seller=request.user)
+        search = request.query_params.get('search', '').strip()
+        if search:
+            queryset = queryset.filter(Q(title__icontains=search) | Q(author__icontains=search))
+        paginator = BookPagination()
+        page = paginator.paginate_queryset(queryset, request, view=self)
+        return paginator.get_paginated_response(SellerBookSerializer(page, many=True).data)
+
+    def post(self, request):
+        serializer = SellerBookSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        book = serializer.save(seller=request.user)
+        return Response(SellerBookSerializer(book).data, status=status.HTTP_201_CREATED)
+
+
+class SellerBookDetailView(APIView):
+    permission_classes = [IsSeller]
+
+    def _owned(self, request, pk):
+        return get_object_or_404(Book, pk=pk, seller=request.user)
+
+    def get(self, request, pk):
+        return Response(SellerBookSerializer(self._owned(request, pk)).data)
+
+    def patch(self, request, pk):
+        serializer = SellerBookSerializer(self._owned(request, pk), data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        return Response(SellerBookSerializer(serializer.save()).data)
+
+    def put(self, request, pk):
+        return self.patch(request, pk)
+
+    def delete(self, request, pk):
+        self._owned(request, pk).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class SellerOrderListView(APIView):
+    permission_classes = [IsSeller]
+
+    def get(self, request):
+        orders = Order.objects.filter(items__seller=request.user).distinct().prefetch_related('items').order_by('-created_at')
+        return Response(OrderSerializer(orders, many=True).data)
+
+    def patch(self, request, pk):
+        item = get_object_or_404(OrderItem, pk=pk, seller=request.user)
+        next_status = request.data.get('status')
+        if next_status not in dict(Order.STATUS_CHOICES):
+            return Response({'detail': 'Invalid order status.'}, status=status.HTTP_400_BAD_REQUEST)
+        allowed_next = {'placed': 'shipped', 'shipped': 'delivered'}
+        if allowed_next.get(item.status) != next_status:
+            return Response(
+                {'detail': 'Order items can only move from placed to shipped, then delivered.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        item.status = next_status
+        item.save(update_fields=['status', 'updated_at'])
+        order = item.order
+        statuses = set(order.items.values_list('status', flat=True))
+        if statuses == {'delivered'}:
+            order.status = 'delivered'
+            if order.payment_method == 'COD': order.is_paid = True
+            order.save(update_fields=['status', 'is_paid', 'updated_at'])
+        elif statuses == {'cancelled'}:
+            order.status = 'cancelled'
+            order.save(update_fields=['status', 'updated_at'])
+        else:
+            order.status = 'shipped' if 'shipped' in statuses or 'delivered' in statuses else 'placed'
+            order.save(update_fields=['status', 'updated_at'])
+        return Response(OrderSerializer(order).data)
 
 
 class DashboardStatsView(APIView):
     permission_classes = [IsAdminUser]
 
     def get(self, request):
-        total_books = Book.objects.count()
-        total_categories = Category.objects.count()
-        total_users = User.objects.count()
-        total_orders = Order.objects.count()
-        sales_agg = (
-            Order.objects.exclude(status='Cancelled').aggregate(total=Sum('total_amount'))
-        )
-        total_sales = sales_agg['total'] or Decimal('0.00')
-        low_stock_books = Book.objects.filter(stock__lte=5).count()
-        recent_orders = (
-            Order.objects.prefetch_related('items', 'items__book')
-            .order_by('-created_at')[:8]
-        )
-
-        return Response(
-            {
-                'total_books': total_books,
-                'total_categories': total_categories,
-                'total_users': total_users,
-                'total_orders': total_orders,
-                'total_sales': str(total_sales),
-                'low_stock_books': low_stock_books,
-                'recent_orders': OrderSerializer(recent_orders, many=True).data,
-            },
-            status=status.HTTP_200_OK,
-        )
+        return Response({'total_books': Book.objects.count(), 'total_categories': Book.objects.values('category').distinct().count(), 'total_users': User.objects.count(), 'total_orders': Order.objects.count(), 'total_sales': str(Order.objects.exclude(status='cancelled').aggregate(total=Sum('total_amount'))['total'] or 0)})
 
 
-class AdminBookListCreateView(APIView):
+class AdminBookListCreateView(SellerBookListCreateView):
     permission_classes = [IsAdminUser]
 
-    def get(self, request):
-        books = Book.objects.select_related('category', 'seller').order_by('-created_at')
-        serializer = BookSerializer(books, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    def post(self, request):
-        serializer = BookSerializer(data=request.data)
-        if serializer.is_valid():
-            book = serializer.save(seller=request.user)
-            return Response(BookSerializer(book).data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    def get(self, request): return Response(BookSerializer(Book.objects.all(), many=True).data)
 
 
-class AdminBookDetailView(APIView):
+class AdminBookDetailView(SellerBookDetailView):
     permission_classes = [IsAdminUser]
 
-    def put(self, request, pk):
-        book = get_object_or_404(Book, pk=pk)
-        serializer = BookSerializer(book, data=request.data, partial=True)
-        if serializer.is_valid():
-            updated = serializer.save()
-            return Response(BookSerializer(updated).data, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-    def delete(self, request, pk):
-        book = get_object_or_404(Book, pk=pk)
-        book.delete()
-        return Response({'detail': 'Book deleted successfully.'}, status=status.HTTP_200_OK)
-
-
-class AdminCategoryListCreateView(APIView):
-    permission_classes = [IsAdminUser]
-
-    def get(self, request):
-        categories = Category.objects.all()
-        serializer = CategorySerializer(categories, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    def post(self, request):
-        serializer = CategorySerializer(data=request.data)
-        if serializer.is_valid():
-            category = serializer.save()
-            return Response(
-                CategorySerializer(category).data,
-                status=status.HTTP_201_CREATED,
-            )
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-class AdminCategoryDetailView(APIView):
-    permission_classes = [IsAdminUser]
-
-    def put(self, request, pk):
-        category = get_object_or_404(Category, pk=pk)
-        serializer = CategorySerializer(category, data=request.data, partial=True)
-        if serializer.is_valid():
-            updated = serializer.save()
-            return Response(CategorySerializer(updated).data, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-    def delete(self, request, pk):
-        category = get_object_or_404(Category, pk=pk)
-        if category.books.exists():
-            return Response(
-                {
-                    'detail': (
-                        'Cannot delete a category that still has books. '
-                        'Reassign or delete those books first.'
-                    )
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        category.delete()
-        return Response(
-            {'detail': 'Category deleted successfully.'},
-            status=status.HTTP_200_OK,
-        )
+    def _owned(self, request, pk): return get_object_or_404(Book, pk=pk)
 
 
 class AdminUserListView(APIView):
     permission_classes = [IsAdminUser]
-
-    def get(self, request):
-        users = User.objects.select_related('profile').order_by('-date_joined')
-        serializer = UserSerializer(users, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+    def get(self, request): return Response(UserSerializer(User.objects.all(), many=True).data)
 
 
 class AdminUserDetailView(APIView):
     permission_classes = [IsAdminUser]
-
     def patch(self, request, pk):
-        target_user = get_object_or_404(User, pk=pk)
-        if target_user == request.user:
-            return Response(
-                {'detail': 'You cannot modify your own active or admin status.'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if 'is_active' in request.data:
-            target_user.is_active = bool(request.data['is_active'])
-        if 'is_staff' in request.data:
-            target_user.is_staff = bool(request.data['is_staff'])
-        target_user.save()
-
-        if 'role' in request.data and request.data['role'] in ('buyer', 'seller'):
-            profile = get_user_role_info(target_user)
-            profile.role = request.data['role']
-            profile.save(update_fields=['role', 'updated_at'])
-
-        return Response(UserSerializer(target_user).data, status=status.HTTP_200_OK)
-
-    def put(self, request, pk):
-        return self.patch(request, pk)
+        user = get_object_or_404(User, pk=pk)
+        if request.data.get('user_type') in ('reader', 'seller'):
+            user.user_type = request.data['user_type']; user.save(update_fields=['user_type'])
+        return Response(UserSerializer(user).data)
+    put = patch
 
 
 class AdminOrderListView(APIView):
     permission_classes = [IsAdminUser]
-
-    def get(self, request):
-        orders = (
-            Order.objects.prefetch_related('items', 'items__book')
-            .order_by('-created_at')
-        )
-        serializer = OrderSerializer(orders, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+    def get(self, request): return Response(OrderSerializer(Order.objects.prefetch_related('items'), many=True).data)
 
 
 class AdminOrderDetailView(APIView):
     permission_classes = [IsAdminUser]
-
-    def put(self, request, pk):
+    def patch(self, request, pk):
         order = get_object_or_404(Order, pk=pk)
-        new_status = request.data.get('status')
-        valid_statuses = [choice[0] for choice in Order.STATUS_CHOICES]
-        if new_status not in valid_statuses:
-            return Response(
-                {'detail': f'Invalid status. Choose from: {", ".join(valid_statuses)}'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        order.status = new_status
-        order.save(update_fields=['status', 'updated_at'])
-        return Response(OrderSerializer(order).data, status=status.HTTP_200_OK)
-
-    def patch(self, request, pk):
-        return self.put(request, pk)
+        if request.data.get('status') not in dict(Order.STATUS_CHOICES): return Response({'detail': 'Invalid status.'}, status=400)
+        order.status = request.data['status']; order.save(update_fields=['status', 'updated_at'])
+        return Response(OrderSerializer(order).data)
+    put = patch
 
 
-# --- Seller Portal Views ---
-
-
-class SellerDashboardView(APIView):
-    permission_classes = [IsSellerOrAdmin]
-
+class AdminCategoryListCreateView(APIView):
+    permission_classes = [IsAdminUser]
     def get(self, request):
-        my_books = Book.objects.filter(seller=request.user)
-        total_books = my_books.count()
-        total_stock = my_books.aggregate(total=Sum('stock'))['total'] or 0
-        low_stock_books = my_books.filter(stock__lte=5).count()
-
-        sold_items = OrderItem.objects.filter(book__seller=request.user).exclude(
-            order__status='Cancelled'
-        )
-        units_sold = sold_items.aggregate(total=Sum('quantity'))['total'] or 0
-        total_revenue = sum(
-            (item.price * item.quantity for item in sold_items),
-            Decimal('0.00'),
-        )
-
-        recent_orders = (
-            Order.objects.filter(items__book__seller=request.user)
-            .distinct()
-            .prefetch_related('items', 'items__book')
-            .order_by('-created_at')[:8]
-        )
-
-        return Response(
-            {
-                'total_books': total_books,
-                'total_stock': total_stock,
-                'low_stock_books': low_stock_books,
-                'units_sold': units_sold,
-                'total_revenue': str(total_revenue),
-                'recent_orders': OrderSerializer(recent_orders, many=True).data,
-            },
-            status=status.HTTP_200_OK,
-        )
+        return Response([{'name': row['category']} for row in Book.objects.values('category').distinct()])
 
 
-class SellerBookListCreateView(APIView):
-    permission_classes = [IsSellerOrAdmin]
-
-    def get(self, request):
-        books = (
-            Book.objects.select_related('category', 'seller')
-            .filter(seller=request.user)
-            .order_by('-created_at')
-        )
-        serializer = BookSerializer(books, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    def post(self, request):
-        serializer = BookSerializer(data=request.data)
-        if serializer.is_valid():
-            book = serializer.save(seller=request.user)
-            return Response(BookSerializer(book).data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-class SellerBookDetailView(APIView):
-    permission_classes = [IsSellerOrAdmin]
-
-    def _get_owned_book(self, request, pk):
-        book = get_object_or_404(Book, pk=pk)
-        if book.seller != request.user and not request.user.is_staff:
-            return None
-        return book
-
-    def put(self, request, pk):
-        book = self._get_owned_book(request, pk)
-        if book is None:
-            return Response(
-                {'detail': 'You can only edit books that you listed.'},
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        serializer = BookSerializer(book, data=request.data, partial=True)
-        if serializer.is_valid():
-            updated = serializer.save()
-            return Response(BookSerializer(updated).data, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-    def delete(self, request, pk):
-        book = self._get_owned_book(request, pk)
-        if book is None:
-            return Response(
-                {'detail': 'You can only delete books that you listed.'},
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        book.delete()
-        return Response({'detail': 'Book deleted successfully.'}, status=status.HTTP_200_OK)
-
-
-class SellerOrderListView(APIView):
-    permission_classes = [IsSellerOrAdmin]
-
-    def get(self, request):
-        orders = (
-            Order.objects.filter(items__book__seller=request.user)
-            .distinct()
-            .prefetch_related('items', 'items__book')
-            .order_by('-created_at')
-        )
-        serializer = OrderSerializer(orders, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    def patch(self, request, pk):
-        order = get_object_or_404(
-            Order.objects.filter(items__book__seller=request.user).distinct(),
-            pk=pk,
-        )
-        new_status = request.data.get('status')
-        valid_statuses = [choice[0] for choice in Order.STATUS_CHOICES]
-        if new_status not in valid_statuses:
-            return Response(
-                {'detail': f'Invalid status. Choose from: {", ".join(valid_statuses)}'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        order.status = new_status
-        order.save(update_fields=['status', 'updated_at'])
-        return Response(OrderSerializer(order).data, status=status.HTTP_200_OK)
+class AdminCategoryDetailView(APIView):
+    permission_classes = [IsAdminUser]

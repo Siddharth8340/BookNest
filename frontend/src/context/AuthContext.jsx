@@ -1,119 +1,71 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import api from '../services/api';
+import api, { clearTokens, getAccessToken, getRefreshToken, saveTokens } from '../services/api';
 
 const AuthContext = createContext(null);
+const withRole = (user) => user ? { ...user, role: user.user_type === 'seller' ? 'seller' : 'buyer', is_seller: user.user_type === 'seller' } : null;
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem('booknest_user');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
-  const [token, setToken] = useState(() => localStorage.getItem('booknest_token'));
-  const [loading, setLoading] = useState(Boolean(localStorage.getItem('booknest_token')));
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(getAccessToken);
+  const [loading, setLoading] = useState(Boolean(getAccessToken() || getRefreshToken()));
 
   const refreshProfile = useCallback(async () => {
-    const activeToken = localStorage.getItem('booknest_token');
-    if (!activeToken) {
-      setUser(null);
-      setLoading(false);
-      return;
-    }
+    if (!getAccessToken() && !getRefreshToken()) { setUser(null); setToken(null); setLoading(false); return; }
     try {
-      const { data } = await api.get('/accounts/profile/');
-      setUser(data);
-      localStorage.setItem('booknest_user', JSON.stringify(data));
+      const { data } = await api.get('/users/me/');
+      const normalized = withRole(data);
+      setUser(normalized);
+      setToken(getAccessToken());
+      localStorage.setItem('booknest_user', JSON.stringify(normalized));
     } catch {
-      localStorage.removeItem('booknest_token');
-      localStorage.removeItem('booknest_user');
-      setToken(null);
-      setUser(null);
-    } finally {
-      setLoading(false);
-    }
+      clearTokens(); setUser(null); setToken(null);
+    } finally { setLoading(false); }
   }, []);
 
-  useEffect(() => {
-    refreshProfile();
-  }, [refreshProfile]);
+  useEffect(() => { refreshProfile(); }, [refreshProfile]);
 
-  const login = async (credentials) => {
-    const { data } = await api.post('/accounts/login/', credentials);
-    localStorage.setItem('booknest_token', data.token);
-    localStorage.setItem('booknest_user', JSON.stringify(data.user));
-    setToken(data.token);
-    setUser(data.user);
-    return data;
+  const login = async ({ username, password }) => {
+    const { data } = await api.post('/users/login/', { username, password });
+    saveTokens(data);
+    setToken(data.access);
+    const profile = withRole((await api.get('/users/me/')).data);
+    setUser(profile);
+    localStorage.setItem('booknest_user', JSON.stringify(profile));
+    return { ...data, user: profile };
   };
 
-  const register = async (formData) => {
-    const { data } = await api.post('/accounts/register/', formData);
-    localStorage.setItem('booknest_token', data.token);
-    localStorage.setItem('booknest_user', JSON.stringify(data.user));
-    setToken(data.token);
-    setUser(data.user);
-    return data;
+  const register = async (data) => {
+    const payload = {
+      username: data.username,
+      email: data.email,
+      password: data.password,
+      confirm_password: data.confirmPassword || data.password2,
+      user_type: data.user_type || (data.role === 'seller' ? 'seller' : 'reader'),
+    };
+    return (await api.post('/users/register/', payload)).data;
   };
 
   const logout = async () => {
-    const activeToken = token || localStorage.getItem('booknest_token');
-    localStorage.removeItem('booknest_token');
-    localStorage.removeItem('booknest_user');
-    setToken(null);
-    setUser(null);
-
-    if (activeToken) {
-      try {
-        await api.post(
-          '/accounts/logout/',
-          {},
-          {
-            headers: { Authorization: `Token ${activeToken}` },
-            timeout: 3000,
-          }
-        );
-      } catch {
-        // Local session is already cleared
-      }
+    const refresh = getRefreshToken();
+    if (refresh && getAccessToken()) {
+      try { await api.post('/users/logout/', { refresh }); } catch { /* End local session even if the server session expired. */ }
     }
+    clearTokens(); setToken(null); setUser(null);
   };
 
   const updateProfile = async (profileData) => {
     const { data } = await api.put('/accounts/profile/', profileData);
-    setUser(data.user);
-    localStorage.setItem('booknest_user', JSON.stringify(data.user));
+    const normalized = withRole(data.user);
+    setUser(normalized);
+    localStorage.setItem('booknest_user', JSON.stringify(normalized));
     return data;
   };
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        token,
-        loading,
-        isAuthenticated: Boolean(token && user),
-        isAdmin: Boolean(user?.is_staff),
-        isSeller: Boolean(user?.role === 'seller' || user?.is_seller || user?.is_staff),
-        role: user?.role || 'buyer',
-        login,
-        register,
-        logout,
-        updateProfile,
-        refreshProfile,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={{ user, token, loading, isAuthenticated: Boolean(token && user), isAdmin: false, isSeller: user?.user_type === 'seller' || user?.role === 'seller', role: user?.user_type || 'reader', login, register, logout, updateProfile, refreshProfile }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
   const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!ctx) throw new Error('useAuth must be used within an AuthProvider');
   return ctx;
 }

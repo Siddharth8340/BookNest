@@ -4,6 +4,7 @@ import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
+import './CheckoutPage.css';
 
 export default function CheckoutPage() {
   const { user } = useAuth();
@@ -13,15 +14,15 @@ export default function CheckoutPage() {
 
   const [formData, setFormData] = useState({
     full_name: `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || user?.username || '',
-    email: user?.email || '',
     phone: '',
     address: '',
     city: '',
     state: '',
     postal_code: '',
-    payment_method: 'Cash on Delivery',
+    payment_method: 'COD',
   });
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   if (cart.items.length === 0) {
@@ -49,7 +50,6 @@ export default function CheckoutPage() {
   const validate = () => {
     const next = {};
     if (!formData.full_name.trim()) next.full_name = 'Full name is required.';
-    if (!formData.email.trim()) next.email = 'Email is required.';
     if (formData.phone.trim().length < 7) next.phone = 'Enter a valid phone number.';
     if (!formData.address.trim()) next.address = 'Street address is required.';
     if (!formData.city.trim()) next.city = 'City is required.';
@@ -60,6 +60,7 @@ export default function CheckoutPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitError('');
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -68,14 +69,27 @@ export default function CheckoutPage() {
 
     setSubmitting(true);
     try {
-      const { data } = await api.post('/orders/create/', formData);
+      const { data } = await api.post('/orders/create/', {
+        payment_method: formData.payment_method,
+        address: {
+          full_name: formData.full_name,
+          phone: formData.phone,
+          address: formData.address,
+          city: formData.city,
+          state: formData.state,
+          pincode: formData.postal_code,
+        },
+      });
       await fetchCart();
       showToast('Order placed successfully!', 'success');
       navigate(`/order-confirmation/${data.id}`, { state: { order: data } });
     } catch (err) {
-      const msg =
-        err.response?.data?.detail ||
-        'Could not place order. Please review your details.';
+      const responseData = err.response?.data;
+      const firstFieldError = responseData && Object.values(responseData)
+        .flatMap((value) => Array.isArray(value) ? value : [value])
+        .find((value) => typeof value === 'string');
+      const msg = responseData?.detail || firstFieldError || 'Could not place order. Please review your details.';
+      setSubmitError(msg);
       showToast(msg, 'error');
     } finally {
       setSubmitting(false);
@@ -83,9 +97,10 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="container py-5 fade-in-up">
+    <div className="container py-5 fade-in-up bn-checkout-page">
       <h1 className="mb-1">Checkout</h1>
       <p className="text-muted mb-4">Complete your shipping and payment details</p>
+      {submitError && <div className="alert alert-danger" role="alert">{submitError}</div>}
 
       <div className="row g-4">
         <div className="col-lg-7">
@@ -104,20 +119,6 @@ export default function CheckoutPage() {
                   />
                   {errors.full_name && (
                     <div className="invalid-feedback">{errors.full_name}</div>
-                  )}
-                </div>
-
-                <div className="col-md-6">
-                  <label className="form-label small fw-semibold">Email *</label>
-                  <input
-                    type="email"
-                    name="email"
-                    className={`form-control ${errors.email ? 'is-invalid' : ''}`}
-                    value={formData.email}
-                    onChange={handleChange}
-                  />
-                  {errors.email && (
-                    <div className="invalid-feedback">{errors.email}</div>
                   )}
                 </div>
 
@@ -197,16 +198,18 @@ export default function CheckoutPage() {
 
               <h5 className="mt-4 mb-3">Payment Method (Simulated)</h5>
               <div className="d-flex flex-column gap-2">
-                {['Cash on Delivery', 'Simulated Card Payment', 'Simulated UPI'].map(
-                  (method) => (
+                {[
+                  { value: 'COD', label: 'Cash on Delivery' },
+                  { value: 'CARD', label: 'Card' },
+                ].map(({ value, label }) => (
                     <label
-                      key={method}
+                      key={value}
                       className="p-3 rounded border d-flex align-items-center gap-3 cursor-pointer"
                       style={{
                         backgroundColor:
-                          formData.payment_method === method ? 'var(--bn-cream)' : '#fff',
+                          formData.payment_method === value ? 'var(--bn-cream)' : '#fff',
                         borderColor:
-                          formData.payment_method === method
+                          formData.payment_method === value
                             ? 'var(--bn-navy)'
                             : 'var(--bn-border)',
                       }}
@@ -214,11 +217,11 @@ export default function CheckoutPage() {
                       <input
                         type="radio"
                         name="payment_method"
-                        value={method}
-                        checked={formData.payment_method === method}
+                        value={value}
+                        checked={formData.payment_method === value}
                         onChange={handleChange}
                       />
-                      <span className="fw-medium">{method}</span>
+                      <span className="fw-medium">{label}</span>
                     </label>
                   )
                 )}
@@ -236,7 +239,7 @@ export default function CheckoutPage() {
         </div>
 
         <div className="col-lg-5">
-          <div className="bn-card p-4">
+          <div className="bn-card bn-checkout-summary p-4">
             <h5 className="mb-3">Items in Order ({cart.total_items})</h5>
             <div className="d-flex flex-column gap-3 mb-3">
               {cart.items.map((item) => (

@@ -2,12 +2,17 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import api from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
+import StatusBadge from '../components/StatusBadge';
+import { useToast } from '../context/ToastContext';
+import './OrderConfirmationPage.css';
 
 export default function OrderConfirmationPage() {
   const { id } = useParams();
   const location = useLocation();
   const [order, setOrder] = useState(location.state?.order || null);
   const [loading, setLoading] = useState(!location.state?.order);
+  const [cancelling, setCancelling] = useState(false);
+  const { showToast } = useToast();
 
   useEffect(() => {
     if (!order) {
@@ -18,6 +23,19 @@ export default function OrderConfirmationPage() {
         .finally(() => setLoading(false));
     }
   }, [id, order]);
+
+  const cancelOrder = async () => {
+    setCancelling(true);
+    try {
+      const { data } = await api.post(`/orders/${id}/cancel/`);
+      setOrder(data);
+      showToast('Order cancelled.', 'success');
+    } catch (error) {
+      showToast(error.response?.data?.detail || 'Could not cancel this order.', 'error');
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   if (loading) return <LoadingSpinner message="Loading order confirmation..." />;
 
@@ -33,7 +51,7 @@ export default function OrderConfirmationPage() {
   }
 
   return (
-    <div className="container py-5 fade-in-up">
+    <div className="container py-5 fade-in-up bn-order-detail">
       <div className="bn-card p-4 p-md-5 mx-auto" style={{ maxWidth: '820px' }}>
         <div className="text-center mb-4">
           <div
@@ -70,7 +88,7 @@ export default function OrderConfirmationPage() {
             <div className="small text-muted">Payment Method</div>
             <div className="fw-semibold">{order.payment_method}</div>
             <div className="small text-muted mt-2">Status</div>
-            <span className="badge bg-warning text-dark">{order.status}</span>
+            <StatusBadge status={order.status} />
           </div>
         </div>
 
@@ -83,6 +101,7 @@ export default function OrderConfirmationPage() {
                 <th className="text-center">Qty</th>
                 <th className="text-end">Price</th>
                 <th className="text-end">Subtotal</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
@@ -94,6 +113,7 @@ export default function OrderConfirmationPage() {
                   <td className="text-end fw-semibold">
                     ₹{Number(item.subtotal).toFixed(2)}
                   </td>
+                  <td><StatusBadge status={item.status} /></td>
                 </tr>
               ))}
             </tbody>
@@ -111,6 +131,11 @@ export default function OrderConfirmationPage() {
         </div>
 
         <div className="d-flex flex-wrap justify-content-center gap-3">
+          {order.can_cancel && (
+            <button type="button" className="btn btn-outline-danger px-4" onClick={cancelOrder} disabled={cancelling}>
+              {cancelling ? 'Cancelling…' : 'Cancel Order'}
+            </button>
+          )}
           <Link to="/orders" className="btn btn-bn-primary px-4">
             View Order History
           </Link>

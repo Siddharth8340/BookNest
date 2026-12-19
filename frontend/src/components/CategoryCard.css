@@ -1,0 +1,8 @@
+.bn-category-card-ui { border-radius: 18px; padding: 1.65rem; }
+.bn-category-card-ui h5 { letter-spacing: -.02em; }
+.bn-category-card-ui > div:last-child { transition: transform .2s ease; }
+.bn-category-card-ui:hover > div:last-child { transform: translateX(3px); }
+.bn-category-card-ui .bn-category-icon { border-radius: 15px; }
+.bn-category-card-ui .bn-category-icon { width: 56px; height: 56px; background: #f5f0e7; color: #294563; }
+.bn-category-card-ui h5 { font-size: 1.15rem; }
+.bn-category-card-ui p { line-height: 1.65; }

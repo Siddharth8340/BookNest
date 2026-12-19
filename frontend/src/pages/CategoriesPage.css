@@ -1,0 +1,3 @@
+.bn-categories-page h1 { letter-spacing: -.04em; }
+.bn-categories-page .row > [class*="col-"] { display: flex; }
+.bn-categories-page .bn-category-card { width: 100%; }

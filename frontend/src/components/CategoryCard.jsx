@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
+import './CategoryCard.css';
 
 export default function CategoryCard({ category }) {
   return (
-    <Link to={`/books?category=${category.slug}`} className="d-block h-100">
-      <div className="bn-category-card">
+    <Link to={`/books?category=${encodeURIComponent(category.name)}`} className="d-block h-100">
+      <div className="bn-category-card bn-category-card-ui">
         <div>
           <div className="d-flex align-items-center justify-content-between">
             <div className="bn-category-icon">

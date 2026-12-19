@@ -2,6 +2,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import './LoginPage.css';
 
 function getRedirectTarget(user, fromPath) {
   if (!user) return '/';
@@ -46,9 +47,9 @@ export default function LoginPage() {
     setRole(targetRole);
     setError('');
     if (targetRole === 'seller') {
-      setFormData({ username: 'seller', password: 'Seller@123' });
+      setFormData({ username: 'Priya', password: 'secret123' });
     } else {
-      setFormData({ username: 'buyer', password: 'Buyer@123' });
+      setFormData({ username: 'Arjun', password: 'secret123' });
     }
   };
 
@@ -76,8 +77,8 @@ export default function LoginPage() {
     } catch (err) {
       const msg =
         err.response?.data?.detail ||
-        (err.message === 'Network Error'
-          ? 'Cannot reach the Django server at http://127.0.0.1:8000. Please ensure the backend is running.'
+          (err.message === 'Network Error'
+          ? 'Cannot reach the BookNest server. Please check that the backend is running.'
           : 'Login failed. Please verify your credentials.');
       setError(msg);
       showToast(msg, 'error');
@@ -87,7 +88,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="container py-5 fade-in-up">
+    <div className="container py-5 fade-in-up bn-login-page">
       <div className="row justify-content-center">
         <div className="col-md-7 col-lg-5">
           <div className="bn-card p-4 p-md-5">
@@ -125,7 +126,7 @@ export default function LoginPage() {
                 onClick={() => handleRoleSwitch('buyer')}
               >
                 <i className="fas fa-bag-shopping me-2" />
-                Buyer Login
+                Reader Login
               </button>
               <button
                 type="button"
@@ -151,7 +152,7 @@ export default function LoginPage() {
             <form onSubmit={handleSubmit} noValidate>
               <div className="mb-3">
                 <label className="form-label fw-semibold small">
-                  {role === 'seller' ? 'Seller Username or Email' : 'Buyer Username or Email'}
+                  {role === 'seller' ? 'Seller Username' : 'Reader Username'}
                 </label>
                 <input
                   type="text"
@@ -159,7 +160,7 @@ export default function LoginPage() {
                   placeholder={
                     role === 'seller'
                       ? 'Enter seller username or email'
-                      : 'Enter buyer username or email'
+                      : 'Enter reader username'
                   }
                   value={formData.username}
                   onChange={(e) =>
@@ -220,7 +221,7 @@ export default function LoginPage() {
                   ? 'Signing in...'
                   : role === 'seller'
                   ? 'Sign In as Seller'
-                  : 'Sign In as Buyer'}
+                  : 'Sign In as Reader'}
               </button>
             </form>
 
@@ -237,20 +238,19 @@ export default function LoginPage() {
                   className="btn btn-outline-secondary btn-sm flex-fill"
                   onClick={() => handleQuickFill('buyer')}
                 >
-                  Use Buyer (<code>buyer</code>)
+                  Use Reader (<code>Arjun</code>)
                 </button>
                 <button
                   type="button"
                   className="btn btn-outline-secondary btn-sm flex-fill"
                   onClick={() => handleQuickFill('seller')}
                 >
-                  Use Seller (<code>seller</code>)
+                  Use Seller (<code>Priya</code>)
                 </button>
               </div>
               <div className="text-muted" style={{ fontSize: '0.8rem' }}>
-                Buyer: <code>buyer</code> / <code>Buyer@123</code> &bull; Seller:{' '}
-                <code>seller</code> / <code>Seller@123</code> &bull; Admin:{' '}
-                <code>admin</code> / <code>Admin@123</code>
+                Reader: <code>Arjun</code> / <code>secret123</code> &bull; Seller:{' '}
+                <code>Priya</code> / <code>secret123</code>
               </div>
             </div>
 
@@ -262,7 +262,7 @@ export default function LoginPage() {
                 className="fw-semibold"
                 style={{ color: 'var(--bn-navy)' }}
               >
-                Register as {role === 'seller' ? 'Seller' : 'Buyer'}
+                Register as {role === 'seller' ? 'Seller' : 'Reader'}
               </Link>
             </p>
           </div>

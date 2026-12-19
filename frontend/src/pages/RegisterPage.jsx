@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import './RegisterPage.css';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -58,8 +59,8 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       const data = await register(formData);
-      showToast('Account created! Welcome to BookNest.', 'success');
-      navigate(data.user.role === 'seller' ? '/seller' : '/', { replace: true });
+      showToast(data.message || 'Account created! Please sign in.', 'success');
+      navigate('/login', { replace: true, state: { preferredRole: formData.role } });
     } catch (err) {
       const data = err.response?.data;
       if (data && typeof data === 'object') {
@@ -80,14 +81,14 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="container py-5 fade-in-up">
+    <div className="container py-5 fade-in-up bn-register-page">
       <div className="row justify-content-center">
         <div className="col-md-8 col-lg-6">
           <div className="bn-card p-4 p-md-5">
             <div className="text-center mb-4">
               <h2 className="mb-1">Create Your BookNest Account</h2>
               <p className="text-muted small mb-0">
-                Sign up as a Buyer to shop books, or as a Seller to list your collection
+                Join as a reader to shop books, or as a seller to list your collection
               </p>
             </div>
 
@@ -110,7 +111,7 @@ export default function RegisterPage() {
                 onClick={() => setFormData({ ...formData, role: 'buyer' })}
               >
                 <i className="fas fa-bag-shopping me-2" />
-                Register as Buyer
+                Register as Reader
               </button>
               <button
                 type="button"

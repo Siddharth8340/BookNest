@@ -1,0 +1,5 @@
+.bn-status-badge { display: inline-flex; align-items: center; padding: .35rem .65rem; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: .75rem; font-weight: 750; }
+.bn-status-placed { background: #fff2d6; color: #855900; }
+.bn-status-shipped { background: #e5efff; color: #2855a0; }
+.bn-status-delivered { background: #dcfce7; color: #166534; }
+.bn-status-cancelled { background: #fee2e2; color: #991b1b; }

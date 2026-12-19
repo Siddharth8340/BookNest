@@ -27,7 +27,7 @@ class CartAddView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        book_id = request.data.get('book_id')
+        book_id = request.data.get('book') or request.data.get('book_id')
         try:
             quantity = int(request.data.get('quantity', 1))
         except (TypeError, ValueError):
@@ -49,7 +49,7 @@ class CartAddView(APIView):
             )
 
         book = get_object_or_404(Book, pk=book_id)
-        if book.stock < 1:
+        if book.availability != 'In Stock':
             return Response(
                 {'detail': 'This book is currently out of stock.'},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -63,9 +63,9 @@ class CartAddView(APIView):
         )
         new_quantity = quantity if created else item.quantity + quantity
 
-        if new_quantity > book.stock:
+        if new_quantity > 100:
             return Response(
-                {'detail': f'Only {book.stock} copies of "{book.title}" available in stock.'},
+                {'detail': 'A maximum of 100 copies can be added.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -73,7 +73,10 @@ class CartAddView(APIView):
         item.save()
 
         serializer = CartSerializer(cart)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
 
 
 class CartUpdateView(APIView):
@@ -94,16 +97,21 @@ class CartUpdateView(APIView):
         if quantity <= 0:
             item.delete()
         else:
-            if quantity > item.book.stock:
-                return Response(
-                    {'detail': f'Only {item.book.stock} copies available in stock.'},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
+            if item.book.availability != 'In Stock':
+                return Response({'detail': 'This book is currently out of stock.'}, status=status.HTTP_400_BAD_REQUEST)
             item.quantity = quantity
             item.save()
 
-        serializer = CartSerializer(cart)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(CartSerializer(cart).data, status=status.HTTP_200_OK)
+
+    def patch(self, request, pk):
+        return self.put(request, pk)
+
+    def delete(self, request, pk):
+        cart = get_user_cart(request.user)
+        item = get_object_or_404(CartItem, pk=pk, cart=cart)
+        item.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class CartRemoveView(APIView):
@@ -113,8 +121,7 @@ class CartRemoveView(APIView):
         cart = get_user_cart(request.user)
         item = get_object_or_404(CartItem, pk=pk, cart=cart)
         item.delete()
-        serializer = CartSerializer(cart)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class CartClearView(APIView):

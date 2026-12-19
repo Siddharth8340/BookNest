@@ -1,0 +1,2 @@
+.bn-loader { display: flex; min-height: 180px; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; color: #64748b; }
+.bn-loader p { margin: 0; font-weight: 600; }

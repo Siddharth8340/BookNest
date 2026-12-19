@@ -1,0 +1,12 @@
+.bn-search-form { min-height: 54px; border-radius: 13px; }
+.bn-search-form { padding: 7px 8px; border-color: #e7e0d4; box-shadow: 0 12px 30px rgb(10 24 43 / 14%); }
+.bn-search-form .bn-search-input { padding-left: 1.1rem; }
+.bn-search-form:focus-within { border-color: #d7a36c; box-shadow: 0 0 0 4px rgb(230 164 94 / 15%); }
+.bn-search-form .bn-search-input { min-width: 0; }
+.bn-search-form .btn-bn-accent { min-height: 44px; }
+
+@media (max-width: 575.98px) {
+  .bn-search-form { flex-wrap: wrap; padding: 7px; }
+  .bn-search-form .bn-search-input { flex-basis: calc(100% - 55px); }
+  .bn-search-form .btn-bn-accent { flex: 1 0 100%; }
+}

@@ -2,14 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
-
-const STATUS_BADGE = {
-  Pending: 'bg-warning text-dark',
-  Confirmed: 'bg-info text-dark',
-  Shipped: 'bg-primary text-white',
-  Delivered: 'bg-success text-white',
-  Cancelled: 'bg-danger text-white',
-};
+import StatusBadge from '../components/StatusBadge';
+import './OrderHistoryPage.css';
 
 export default function OrderHistoryPage() {
   const [orders, setOrders] = useState([]);
@@ -26,7 +20,7 @@ export default function OrderHistoryPage() {
   if (loading) return <LoadingSpinner message="Loading your order history..." />;
 
   return (
-    <div className="container py-5 fade-in-up">
+    <div className="container py-5 fade-in-up bn-order-history">
       <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
           <h1 className="mb-1">Order History</h1>
@@ -58,13 +52,11 @@ export default function OrderHistoryPage() {
                     Order #{order.order_number}
                   </span>
                   <small className="text-muted">
-                    Placed on {new Date(order.created_at).toLocaleDateString()}
+                    Placed on {new Date(order.created_at).toLocaleDateString()} · {order.items.reduce((count, item) => count + item.quantity, 0)} item(s)
                   </small>
                 </div>
                 <div className="d-flex align-items-center gap-3">
-                  <span className={`badge ${STATUS_BADGE[order.status] || 'bg-secondary'}`}>
-                    {order.status}
-                  </span>
+                  <StatusBadge status={order.status} />
                   <span className="bn-price fs-5">
                     ₹{Number(order.total_amount).toFixed(2)}
                   </span>
@@ -89,7 +81,7 @@ export default function OrderHistoryPage() {
                     Payment: {order.payment_method}
                   </div>
                   <Link
-                    to={`/order-confirmation/${order.id}`}
+                    to={`/orders/${order.id}`}
                     className="btn btn-bn-outline btn-sm"
                   >
                     View Receipt

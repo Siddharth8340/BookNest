@@ -24,6 +24,7 @@ import ProfilePage from './pages/ProfilePage';
 import OrderHistoryPage from './pages/OrderHistoryPage';
 import SellerDashboardPage from './pages/SellerDashboardPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
   return (
@@ -92,6 +93,14 @@ export default function App() {
                       }
                     />
                     <Route
+                      path="/orders/:id"
+                      element={
+                        <ProtectedRoute>
+                          <OrderConfirmationPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
                       path="/seller"
                       element={
                         <SellerRoute>
@@ -99,6 +108,10 @@ export default function App() {
                         </SellerRoute>
                       }
                     />
+                    <Route path="/seller/books" element={<SellerRoute><SellerDashboardPage /></SellerRoute>} />
+                    <Route path="/seller/books/new" element={<SellerRoute><SellerDashboardPage /></SellerRoute>} />
+                    <Route path="/seller/books/:id/edit" element={<SellerRoute><SellerDashboardPage /></SellerRoute>} />
+                    <Route path="/seller/orders" element={<SellerRoute><SellerDashboardPage /></SellerRoute>} />
                     <Route
                       path="/admin"
                       element={
@@ -107,6 +120,7 @@ export default function App() {
                         </AdminRoute>
                       }
                     />
+                    <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                 </main>
                 <Footer />

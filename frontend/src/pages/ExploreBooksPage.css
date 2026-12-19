@@ -1,0 +1,12 @@
+.bn-explore .bn-explore-heading h1 { letter-spacing: -.04em; }
+.bn-explore .bn-filter-panel { position: relative; border-radius: 18px; }
+.bn-explore .bn-filter-panel .form-select { min-height: 48px; border-color: #e7e0d4; border-radius: 11px; }
+.bn-explore .bn-result-count { color: #72776f; font-size: .88rem; }
+.bn-explore .bn-book-grid > [class*="col-"] { display: flex; }
+.bn-explore .bn-book-grid .bn-book-card { width: 100%; }
+.bn-explore .bn-pagination { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+
+@media (max-width: 575.98px) {
+  .bn-explore { padding-top: 2rem !important; }
+  .bn-explore .bn-filter-panel { padding: 1rem !important; }
+}

@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import LoadingSpinner from '../components/LoadingSpinner';
+import StatusBadge from '../components/StatusBadge';
+import './SellerDashboardPage.css';
 
 const EMPTY_BOOK_FORM = {
   title: '',
@@ -10,44 +13,44 @@ const EMPTY_BOOK_FORM = {
   category: '',
   description: '',
   price: '',
-  stock: 10,
-  isbn: '',
-  publisher: 'BookNest Press',
-  published_year: 2024,
-  pages: 250,
-  language: 'English',
-  cover_image: '/covers/default-cover.svg',
-  rating: '4.5',
-  is_featured: false,
-  is_bestseller: false,
+  availability: 'In Stock',
+  image_url: '',
+  is_signed: false,
 };
 
 export default function SellerDashboardPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { showToast } = useToast();
 
-  const [activeTab, setActiveTab] = useState('books');
+  const [activeTab, setActiveTab] = useState(location.pathname.includes('/orders') ? 'orders' : 'books');
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState(null);
   const [books, setBooks] = useState([]);
   const [categories, setCategories] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [bookSearch, setBookSearch] = useState('');
+  const [bookPage, setBookPage] = useState(1);
+  const [bookPageInfo, setBookPageInfo] = useState({ count: 0, total_pages: 1 });
 
   const [showBookForm, setShowBookForm] = useState(false);
   const [editingBookId, setEditingBookId] = useState(null);
   const [bookForm, setBookForm] = useState(EMPTY_BOOK_FORM);
 
-  const loadSellerData = useCallback(async () => {
+  const loadSellerData = useCallback(async (page = 1, search = '') => {
     setLoading(true);
     try {
       const [statsRes, booksRes, catsRes, ordersRes] = await Promise.all([
         api.get('/seller/dashboard/'),
-        api.get('/seller/books/'),
+        api.get(`/seller/books/?page=${page}&search=${encodeURIComponent(search)}`),
         api.get('/categories/'),
         api.get('/seller/orders/'),
       ]);
       setStats(statsRes.data);
-      setBooks(booksRes.data);
+      setBooks(booksRes.data.results || booksRes.data);
+      setBookPageInfo({ count: booksRes.data.count ?? booksRes.data.length ?? 0, total_pages: booksRes.data.total_pages ?? 1 });
+      setBookPage(page);
       setCategories(catsRes.data);
       setOrders(ordersRes.data);
     } catch {
@@ -61,13 +64,47 @@ export default function SellerDashboardPage() {
     loadSellerData();
   }, [loadSellerData]);
 
+  useEffect(() => {
+    setActiveTab(location.pathname.includes('/orders') ? 'orders' : 'books');
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (location.pathname === '/seller/books/new') {
+      setEditingBookId(null);
+      setBookForm({ ...EMPTY_BOOK_FORM, category: categories[0]?.name || '' });
+      setShowBookForm(true);
+      return;
+    }
+    const editMatch = location.pathname.match(/^\/seller\/books\/(\d+)\/edit$/);
+    if (editMatch) {
+      const bookId = editMatch[1];
+      setEditingBookId(bookId);
+      setShowBookForm(true);
+      api.get(`/seller/books/${bookId}/`).then(({ data: book }) => {
+        setBookForm({
+          title: book.title,
+          author: book.author,
+          category: book.category,
+          description: book.description,
+          price: book.price,
+          availability: book.availability || 'In Stock',
+          image_url: book.image_url || '',
+          is_signed: Boolean(book.is_signed),
+        });
+      }).catch(() => showToast('Could not load this book listing.', 'error'));
+      return;
+    }
+    if (location.pathname === '/seller/books') setShowBookForm(false);
+  }, [location.pathname]);
+
   const openAddBook = () => {
     setEditingBookId(null);
     setBookForm({
       ...EMPTY_BOOK_FORM,
-      category: categories[0]?.id || '',
+      category: categories[0]?.name || '',
     });
     setShowBookForm(true);
+    navigate('/seller/books/new');
   };
 
   const openEditBook = (book) => {
@@ -78,32 +115,27 @@ export default function SellerDashboardPage() {
       category: book.category,
       description: book.description,
       price: book.price,
-      stock: book.stock,
-      isbn: book.isbn,
-      publisher: book.publisher || '',
-      published_year: book.published_year || 2024,
-      pages: book.pages || 250,
-      language: book.language || 'English',
-      cover_image: book.cover_image || '/covers/default-cover.svg',
-      rating: book.rating || '4.5',
-      is_featured: Boolean(book.is_featured),
-      is_bestseller: Boolean(book.is_bestseller),
+      availability: book.availability || 'In Stock',
+      image_url: book.image_url || '',
+      is_signed: Boolean(book.is_signed),
     });
     setShowBookForm(true);
+    navigate(`/seller/books/${book.id}/edit`);
   };
 
   const handleSaveBook = async (e) => {
     e.preventDefault();
     try {
       if (editingBookId) {
-        await api.put(`/seller/books/${editingBookId}/`, bookForm);
+        await api.patch(`/seller/books/${editingBookId}/`, bookForm);
         showToast('Book listing updated!', 'success');
       } else {
         await api.post('/seller/books/', bookForm);
         showToast('Book listed in BookNest!', 'success');
       }
       setShowBookForm(false);
-      loadSellerData();
+      navigate('/seller/books');
+      loadSellerData(bookPage, bookSearch);
     } catch (err) {
       const data = err.response?.data;
       const firstErr =
@@ -119,7 +151,7 @@ export default function SellerDashboardPage() {
     try {
       await api.delete(`/seller/books/${bookId}/`);
       showToast('Book listing deleted.', 'info');
-      loadSellerData();
+      loadSellerData(bookPage, bookSearch);
     } catch {
       showToast('Could not delete book listing.', 'error');
     }
@@ -127,10 +159,8 @@ export default function SellerDashboardPage() {
 
   const handleOrderStatusChange = async (orderId, newStatus) => {
     try {
-      const response = await api.patch(`/seller/orders/${orderId}/`, { status: newStatus });
-      setOrders((currentOrders) =>
-        currentOrders.map((order) => order.id === orderId ? response.data : order)
-      );
+      await api.patch(`/seller/orders/${orderId}/`, { status: newStatus });
+      await loadSellerData(bookPage, bookSearch);
       showToast('Order status updated.', 'success');
     } catch (err) {
       showToast(err.response?.data?.detail || 'Could not update order status.', 'error');
@@ -140,7 +170,7 @@ export default function SellerDashboardPage() {
   if (loading) return <LoadingSpinner message="Loading Seller Hub..." />;
 
   return (
-    <div className="container py-5 fade-in-up">
+    <div className="container py-5 fade-in-up bn-seller-dashboard">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
           <span
@@ -175,11 +205,11 @@ export default function SellerDashboardPage() {
           <div className="col-sm-6 col-lg-3">
             <div className="bn-stat-card d-flex align-items-center justify-content-between">
               <div>
-                <div className="text-muted small">Inventory Units</div>
-                <h3 className="mb-0">{stats.total_stock}</h3>
+                <div className="text-muted small">Still to Ship</div>
+                <h3 className="mb-0">{stats.pending_orders}</h3>
               </div>
               <div className="bn-stat-icon bg-info-subtle text-info">
-                <i className="fas fa-boxes-stacked" />
+                <i className="fas fa-truck-fast" />
               </div>
             </div>
           </div>
@@ -204,6 +234,42 @@ export default function SellerDashboardPage() {
                 <i className="fas fa-dollar-sign" />
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {stats && (
+        <div className="row g-4 mb-4">
+          <div className="col-lg-7">
+            <section className="bn-card p-4 h-100" aria-labelledby="sales-chart-title">
+              <div className="d-flex justify-content-between align-items-center mb-3">
+                <div><span className="bn-seller-kicker">Last 7 days</span><h2 className="h5 mb-0" id="sales-chart-title">Sales overview</h2></div>
+                <span className="small text-muted">Daily revenue</span>
+              </div>
+              <div className="bn-sales-chart" role="img" aria-label="Seven day sales chart">
+                {(stats.daily_sales || []).map((day) => {
+                  const max = Math.max(1, ...(stats.daily_sales || []).map((entry) => Number(entry.total)));
+                  return <div className="bn-sales-day" key={day.date} title={`₹${Number(day.total).toFixed(2)}`}><span className="bn-sales-bar" style={{ height: `${Math.max(4, Number(day.total) / max * 100)}%` }} /><small>{new Date(day.date).toLocaleDateString(undefined, { weekday: 'short' })}</small></div>;
+                })}
+              </div>
+            </section>
+          </div>
+          <div className="col-lg-5">
+            <section className="bn-card p-4 h-100" aria-labelledby="top-books-title">
+              <span className="bn-seller-kicker">Reader favorites</span><h2 className="h5 mb-3" id="top-books-title">Top books</h2>
+              {(stats.top_books || []).length ? (stats.top_books || []).map((book) => <div className="bn-top-book" key={book.book_title}><span>{book.book_title}</span><strong>{book.units} sold</strong></div>) : <p className="text-muted mb-0">Sales will appear here when orders come in.</p>}
+            </section>
+          </div>
+          <div className="col-lg-5">
+            <section className="bn-card p-4 h-100" aria-labelledby="status-breakdown-title">
+              <span className="bn-seller-kicker">Fulfillment</span><h2 className="h5 mb-3" id="status-breakdown-title">Items by status</h2>
+              {(stats.items_by_status || []).length ? (stats.items_by_status || []).map((row) => <div className="bn-top-book" key={row.status}><span className={`bn-status-dot bn-status-dot-${row.status}`} /> <span className="text-capitalize flex-grow-1">{row.status}</span><strong>{row.items}</strong></div>) : <p className="text-muted mb-0">No items are in fulfillment yet.</p>}
+            </section>
+          </div>
+          <div className="col-12">
+            <section className="bn-card p-4" aria-labelledby="ship-list-title"><span className="bn-seller-kicker">Action needed</span><h2 className="h5 mb-3" id="ship-list-title">Still to ship</h2>
+              {(stats.still_to_ship || []).length ? (stats.still_to_ship || []).map((order) => <div className="bn-top-book" key={order.id}><span>Order {order.order_number} · {order.full_name}</span><strong>{order.items?.filter((item) => item.seller === user?.id && item.status !== 'delivered').length || 0} item(s)</strong></div>) : <p className="text-muted mb-0">You&apos;re all caught up.</p>}
+            </section>
           </div>
         </div>
       )}
@@ -249,6 +315,10 @@ export default function SellerDashboardPage() {
       {/* Books Table */}
       {activeTab === 'books' && (
         <div className="bn-card p-4">
+          <form className="d-flex gap-2 mb-3" onSubmit={(event) => { event.preventDefault(); loadSellerData(1, bookSearch); }}>
+            <input className="form-control" value={bookSearch} onChange={(event) => setBookSearch(event.target.value)} placeholder="Search your books by title or author" aria-label="Search your books" />
+            <button className="btn btn-bn-outline" type="submit">Search</button>
+          </form>
           {books.length === 0 ? (
             <div className="text-center py-5">
               <i className="fas fa-book-medical fa-3x text-muted mb-3" />
@@ -269,7 +339,7 @@ export default function SellerDashboardPage() {
                     <th>Author</th>
                     <th>Category</th>
                     <th>Price</th>
-                    <th>Stock</th>
+                    <th>Availability</th>
                     <th className="text-end">Actions</th>
                   </tr>
                 </thead>
@@ -279,18 +349,18 @@ export default function SellerDashboardPage() {
                       <td className="fw-semibold">{book.title}</td>
                       <td>{book.author}</td>
                       <td>
-                        <span className="bn-category-pill">{book.category_name}</span>
+                      <span className="bn-category-pill">{book.category}</span>
                       </td>
                       <td>₹{Number(book.price).toFixed(2)}</td>
                       <td>
                         <span
                           className={`badge ${
-                            book.stock <= 5
+                            book.availability !== 'In Stock'
                               ? 'bg-danger-subtle text-danger'
                               : 'bg-success-subtle text-success'
                           }`}
                         >
-                          {book.stock}
+                          {book.availability}
                         </span>
                       </td>
                       <td className="text-end text-nowrap">
@@ -315,6 +385,15 @@ export default function SellerDashboardPage() {
               </table>
             </div>
           )}
+          {bookPageInfo.count > 0 && (
+            <div className="d-flex justify-content-between align-items-center mt-3">
+              <small className="text-muted">{bookPageInfo.count} listing(s) · Page {bookPage} of {bookPageInfo.total_pages}</small>
+              <div className="d-flex gap-2">
+                <button type="button" className="btn btn-sm btn-bn-outline" disabled={bookPage <= 1} onClick={() => loadSellerData(bookPage - 1, bookSearch)}>Previous</button>
+                <button type="button" className="btn btn-sm btn-bn-outline" disabled={bookPage >= bookPageInfo.total_pages} onClick={() => loadSellerData(bookPage + 1, bookSearch)}>Next</button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -329,35 +408,34 @@ export default function SellerDashboardPage() {
                 <thead className="table-light">
                   <tr>
                     <th>Order #</th>
-                    <th>Buyer</th>
-                    <th>Date</th>
-                    <th>Total</th>
+                    <th>Book</th>
+                    <th>Qty</th>
+                    <th>Amount</th>
+                    <th>Order Total</th>
+                    <th>Buyer / Date</th>
                     <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {orders.map((ord) => (
-                    <tr key={ord.id}>
+                  {orders.flatMap((ord) => (ord.items || []).filter((item) => item.seller === user?.id).map((item) => (
+                    <tr key={item.id}>
                       <td className="fw-semibold">{ord.order_number}</td>
-                      <td>{ord.full_name}</td>
+                      <td>{item.book_title}</td>
+                      <td>{item.quantity}</td>
                       <td className="small text-muted">
-                        {new Date(ord.created_at).toLocaleDateString()}
+                        ₹{(Number(item.price) * item.quantity).toFixed(2)}
                       </td>
                       <td className="fw-semibold">₹{Number(ord.total_amount).toFixed(2)}</td>
                       <td>
-                        <select
-                          className="form-select form-select-sm"
-                          value={ord.status}
-                          onChange={(e) => handleOrderStatusChange(ord.id, e.target.value)}
-                          aria-label={`Status for order ${ord.order_number}`}
-                        >
-                          {['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'].map((statusOption) => (
-                            <option key={statusOption} value={statusOption}>{statusOption}</option>
-                          ))}
-                        </select>
+                        {ord.full_name}<div className="small text-muted">{new Date(ord.created_at).toLocaleDateString()}</div>
+                      </td>
+                      <td>
+                        <div className="mb-1"><StatusBadge status={item.status} /></div>
+                        {item.status === 'placed' && <button type="button" className="btn btn-sm btn-bn-outline" onClick={() => handleOrderStatusChange(item.id, 'shipped')}>Mark shipped</button>}
+                        {item.status === 'shipped' && <button type="button" className="btn btn-sm btn-bn-outline" onClick={() => handleOrderStatusChange(item.id, 'delivered')}>Mark delivered</button>}
                       </td>
                     </tr>
-                  ))}
+                  )))}
                 </tbody>
               </table>
             </div>
@@ -381,7 +459,7 @@ export default function SellerDashboardPage() {
                 <button
                   type="button"
                   className="btn-close"
-                  onClick={() => setShowBookForm(false)}
+                  onClick={() => { setShowBookForm(false); navigate('/seller/books'); }}
                 />
               </div>
               <form onSubmit={handleSaveBook}>
@@ -423,14 +501,14 @@ export default function SellerDashboardPage() {
                       >
                         <option value="">Select Category</option>
                         {categories.map((c) => (
-                          <option key={c.id} value={c.id}>
+                          <option key={c.id} value={c.name}>
                             {c.name}
                           </option>
                         ))}
                       </select>
                     </div>
                     <div className="col-md-4">
-                      <label className="form-label small fw-semibold">Price ($) *</label>
+                      <label className="form-label small fw-semibold">Price *</label>
                       <input
                         type="number"
                         step="0.01"
@@ -444,38 +522,20 @@ export default function SellerDashboardPage() {
                       />
                     </div>
                     <div className="col-md-4">
-                      <label className="form-label small fw-semibold">Stock *</label>
-                      <input
-                        type="number"
-                        min="0"
-                        className="form-control"
-                        value={bookForm.stock}
-                        onChange={(e) =>
-                          setBookForm({ ...bookForm, stock: e.target.value })
-                        }
-                        required
-                      />
+                      <label className="form-label small fw-semibold">Availability *</label>
+                      <select className="form-select" value={bookForm.availability} onChange={(e) => setBookForm({ ...bookForm, availability: e.target.value })} required>
+                        <option value="In Stock">In Stock</option>
+                        <option value="Out of Stock">Out of Stock</option>
+                      </select>
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label small fw-semibold">ISBN *</label>
+                      <label className="form-label small fw-semibold">Image Address</label>
                       <input
                         type="text"
                         className="form-control"
-                        value={bookForm.isbn}
+                        value={bookForm.image_url}
                         onChange={(e) =>
-                          setBookForm({ ...bookForm, isbn: e.target.value })
-                        }
-                        required
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label small fw-semibold">Cover Image URL</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        value={bookForm.cover_image}
-                        onChange={(e) =>
-                          setBookForm({ ...bookForm, cover_image: e.target.value })
+                          setBookForm({ ...bookForm, image_url: e.target.value })
                         }
                       />
                     </div>
@@ -491,13 +551,24 @@ export default function SellerDashboardPage() {
                         required
                       />
                     </div>
+                    <div className="col-12">
+                      <label className="form-check d-flex align-items-center gap-2 p-3 rounded-3 border">
+                        <input
+                          type="checkbox"
+                          className="form-check-input mt-0"
+                          checked={Boolean(bookForm.is_signed)}
+                          onChange={(e) => setBookForm({ ...bookForm, is_signed: e.target.checked })}
+                        />
+                        <span><strong>Signed edition</strong><small className="d-block text-muted">Only visible to signed-in readers.</small></span>
+                      </label>
+                    </div>
                   </div>
                 </div>
                 <div className="modal-footer">
                   <button
                     type="button"
                     className="btn btn-outline-secondary"
-                    onClick={() => setShowBookForm(false)}
+                    onClick={() => { setShowBookForm(false); navigate('/seller/books'); }}
                   >
                     Cancel
                   </button>

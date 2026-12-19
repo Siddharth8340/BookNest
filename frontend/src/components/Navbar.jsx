@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useToast } from '../context/ToastContext';
+import './Navbar.css';
 
 export default function Navbar() {
   const { user, isAuthenticated, isAdmin, isSeller, logout } = useAuth();
@@ -163,7 +164,7 @@ export default function Navbar() {
                             : 'bg-secondary'
                         }`}
                       >
-                        {isAdmin ? 'Admin' : isSeller ? 'Seller Account' : 'Buyer Account'}
+                        {isAdmin ? 'Admin' : isSeller ? 'Seller Account' : 'Reader Account'}
                       </span>
                     </li>
                     <li>

@@ -3,6 +3,7 @@ import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import LoadingSpinner from '../components/LoadingSpinner';
+import './AdminDashboardPage.css';
 
 const EMPTY_BOOK_FORM = {
   title: '',
@@ -209,7 +210,7 @@ export default function AdminDashboardPage() {
   if (loading) return <LoadingSpinner message="Loading Admin Dashboard..." />;
 
   return (
-    <div className="container py-5 fade-in-up">
+    <div className="container py-5 fade-in-up bn-admin-dashboard">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
           <span className="badge bg-warning text-dark mb-1">Admin Control Center</span>

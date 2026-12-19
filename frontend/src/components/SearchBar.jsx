@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import './SearchBar.css';
 
 export default function SearchBar({
   initialValue = '',
-  placeholder = 'Search by book title, author, category, or ISBN...',
+  placeholder = 'Search by book title or author...',
   onSearch,
   buttonText = 'Search',
 }) {
@@ -23,7 +24,7 @@ export default function SearchBar({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bn-search-wrapper">
+    <form onSubmit={handleSubmit} className="bn-search-wrapper bn-search-form">
       <i className="fas fa-search text-muted ms-3 me-2" />
       <input
         type="text"

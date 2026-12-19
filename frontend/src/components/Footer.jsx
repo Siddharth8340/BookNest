@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
+import './Footer.css';
 
 export default function Footer() {
   return (
-    <footer className="bn-footer" id="contact">
+    <footer className="bn-footer bn-footer-ui" id="contact">
       <div className="container">
         <div className="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
           <div className="col-lg-4">

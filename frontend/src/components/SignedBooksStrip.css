@@ -1,0 +1,9 @@
+.bn-signed-shelf { padding: 1.75rem; border: 1px solid #eadfcf; border-radius: 22px; background: radial-gradient(circle at 100% 0, rgb(233 155 85 / 12%), transparent 34%), linear-gradient(130deg, #fffaf1, #f7f3eb); box-shadow: 0 8px 24px rgb(23 43 77 / 4%); }
+.bn-shelf-kicker { display: inline-block; margin-bottom: .35rem; color: #a66c29; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.bn-signed-join { display: flex; align-items: center; gap: 1rem; padding: 1.2rem; border: 1px solid #e9dfd0; border-radius: 15px; background: rgb(255 255 255 / 80%); }
+.bn-signed-join-icon { display: grid; flex: 0 0 46px; width: 46px; height: 46px; place-items: center; border-radius: 14px; background: #f6e9d6; color: #8e5a20; }
+.bn-signed-shelf h2, .bn-signed-shelf h3 { letter-spacing: -.035em; }
+.bn-signed-loading { display: flex; gap: 1rem; overflow: hidden; }
+.bn-signed-loading span { flex: 1; height: 210px; border-radius: 14px; background: linear-gradient(100deg, #eee8de 20%, #faf7f0 45%, #eee8de 70%); background-size: 220% 100%; animation: bn-shelf-shimmer 1.4s infinite; }
+@keyframes bn-shelf-shimmer { to { background-position-x: -220%; } }
+@media (max-width: 575.98px) { .bn-signed-shelf { padding: 1rem; } .bn-signed-join { align-items: flex-start; flex-wrap: wrap; } .bn-signed-join .btn { width: 100%; } }

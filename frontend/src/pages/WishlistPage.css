@@ -1,0 +1,3 @@
+.bn-wishlist-page .bn-card { border-radius: 18px; }
+.bn-wishlist-page .bn-wishlist-item { transition: transform .2s ease, box-shadow .2s ease; }
+.bn-wishlist-page .bn-wishlist-item:hover { transform: translateY(-3px); box-shadow: var(--bn-shadow-md); }

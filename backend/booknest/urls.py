@@ -12,6 +12,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/health/', api_health_check, name='api-health'),
     path('api/accounts/', include('accounts.urls')),
+    path('api/users/', include('users.urls')),
     path('api/', include('books.urls')),
     path('api/cart/', include('cart.urls')),
     path('api/orders/', include('orders.urls')),

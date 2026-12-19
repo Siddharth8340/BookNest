@@ -1,0 +1,3 @@
+.bn-filter-panel { border-radius: 18px; background: linear-gradient(145deg, #fff, #fdfbf7); }
+.bn-filter-panel .form-select, .bn-filter-panel .form-control { min-height: 46px; }
+.bn-filter-panel .border-top { border-color: #eee8de !important; }

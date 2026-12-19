@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
+import './ProfilePage.css';
 
 export default function ProfilePage() {
   const { user, isSeller, updateProfile, logout } = useAuth();
@@ -36,7 +37,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="container py-5 fade-in-up">
+    <div className="container py-5 fade-in-up bn-profile-page">
       <div className="row g-4">
         <div className="col-lg-4">
           <div className="bn-card p-4 text-center">
@@ -70,7 +71,7 @@ export default function ProfilePage() {
                 ? 'Administrator'
                 : isSeller
                 ? 'Seller Account'
-                : 'Buyer Account'}
+                : 'Reader Account'}
             </span>
 
             <div className="row g-2 mt-4 pt-3 border-top">

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import api from '../services/api';
 import CategoryCard from '../components/CategoryCard';
 import LoadingSpinner from '../components/LoadingSpinner';
+import './CategoriesPage.css';
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState([]);
@@ -18,7 +19,7 @@ export default function CategoriesPage() {
   if (loading) return <LoadingSpinner message="Loading book categories..." />;
 
   return (
-    <div className="container py-5 fade-in-up">
+    <div className="container py-5 fade-in-up bn-categories-page">
       <div className="mb-4">
         <h1 className="mb-1">Browse by Category</h1>
         <p className="text-muted mb-0">

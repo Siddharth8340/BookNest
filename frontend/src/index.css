@@ -504,3 +504,62 @@ a {
 .bn-toast.success {
   border-left-color: #22C55E;
 }
+
+/* Shared polish for the full bookstore experience. */
+:root {
+  --bn-cream: #f7f5ef;
+  --bn-orange: #e6a45e;
+  --bn-orange-hover: #c98036;
+  --bn-border: #e8e2d8;
+  --bn-radius: 18px;
+  --bn-shadow-sm: 0 4px 16px rgb(27 39 54 / 5%);
+  --bn-shadow-md: 0 14px 34px rgb(27 39 54 / 10%);
+  --bn-shadow-lg: 0 22px 55px rgb(23 43 77 / 15%);
+}
+
+html { scroll-behavior: smooth; }
+body { background: #faf9f6; color: #303640; }
+body, button, input, select, textarea { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
+p { text-wrap: pretty; }
+::selection { background: #f0d5b3; color: #172b4d; }
+:focus-visible { outline: 3px solid rgb(230 164 94 / 72%); outline-offset: 3px; }
+
+.container { --bs-gutter-x: 2rem; }
+.bn-navbar { box-shadow: 0 4px 22px rgb(23 43 77 / 4%); }
+.bn-card, .bn-category-card, .bn-testimonial-card, .bn-stat-card {
+  border-color: var(--bn-border);
+  border-radius: 18px;
+}
+.btn { font-weight: 650; }
+.btn-bn-primary, .btn-bn-accent, .btn-bn-outline { border-radius: 10px; }
+.form-control, .form-select {
+  border-color: #e4ded3;
+  border-radius: 10px;
+  color: #303640;
+}
+.form-control:focus, .form-select:focus {
+  border-color: #d7a36c;
+  box-shadow: 0 0 0 .22rem rgb(230 164 94 / 17%);
+}
+.bn-footer { margin-top: 4rem; }
+main { min-height: 55vh; }
+.bn-card, .bn-category-card, .bn-testimonial-card, .bn-stat-card { box-shadow: 0 6px 22px rgb(23 43 77 / 5%); }
+.btn-bn-primary, .btn-bn-accent, .btn-bn-outline { min-height: 42px; }
+.breadcrumb a { color: #536981; }
+.breadcrumb a:hover { color: var(--bn-orange-hover); }
+.form-label { color: #34445a; }
+.alert { border-radius: 12px; }
+.pagination .page-link { color: var(--bn-navy); border-color: var(--bn-border); }
+.pagination .active > .page-link { color: #fff; border-color: var(--bn-navy); background: var(--bn-navy); }
+
+@media (max-width: 767.98px) {
+  .container { --bs-gutter-x: 1.25rem; }
+  .bn-footer { margin-top: 3rem; padding-top: 3rem; }
+  .bn-toast-container { right: 14px; bottom: 14px; left: 14px; }
+  .bn-toast { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

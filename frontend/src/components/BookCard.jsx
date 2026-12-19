@@ -1,16 +1,17 @@
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
+import './BookCard.css';
 
 export default function BookCard({ book }) {
   const { addToCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
 
   const wishlisted = isInWishlist(book.id);
-  const outOfStock = book.stock <= 0;
+  const outOfStock = book.availability === 'Out of Stock' || book.stock <= 0;
 
   return (
-    <div className="bn-card h-100 d-flex flex-column">
+    <article className="bn-card bn-book-card h-100 d-flex flex-column">
       <div className="bn-book-cover-wrap">
         <Link to={`/books/${book.id}`} className="h-100 d-flex align-items-center">
           <img
@@ -34,9 +35,12 @@ export default function BookCard({ book }) {
           <i className={`${wishlisted ? 'fas' : 'far'} fa-heart`} />
         </button>
 
+        {book.is_signed && (
+          <span className="bn-signed-badge"><i className="fas fa-pen-nib me-1" />Signed</span>
+        )}
         {book.is_bestseller && (
           <span
-            className="badge position-absolute top-0 start-0 m-2 px-2 py-1"
+            className={`badge position-absolute top-0 ${book.is_signed ? 'end-0' : 'start-0'} m-2 px-2 py-1`}
             style={{ backgroundColor: 'var(--bn-orange)', color: 'var(--bn-navy-dark)' }}
           >
             Bestseller
@@ -95,6 +99,6 @@ export default function BookCard({ book }) {
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

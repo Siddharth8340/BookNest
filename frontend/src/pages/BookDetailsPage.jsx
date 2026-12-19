@@ -5,6 +5,7 @@ import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import BookCard from '../components/BookCard';
 import LoadingSpinner from '../components/LoadingSpinner';
+import './BookDetailsPage.css';
 
 export default function BookDetailsPage() {
   const { id } = useParams();
@@ -26,8 +27,8 @@ export default function BookDetailsPage() {
       .then((res) => {
         if (active) setBook(res.data);
       })
-      .catch(() => {
-        if (active) setError('Book not found.');
+      .catch((err) => {
+        if (active) setError(err.response?.status === 401 ? 'Sign in to view this members-only edition.' : 'Book not found.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -43,9 +44,11 @@ export default function BookDetailsPage() {
     return (
       <div className="container py-5 text-center">
         <h3>{error || 'Book not found'}</h3>
-        <Link to="/books" className="btn btn-bn-primary mt-3">
-          Back to Explore Books
-        </Link>
+        {error?.includes('Sign in') ? (
+          <Link to="/login" state={{ from: { pathname: `/books/${id}` } }} className="btn btn-bn-primary mt-3">Sign in to continue</Link>
+        ) : (
+          <Link to="/books" className="btn btn-bn-primary mt-3">Back to Explore Books</Link>
+        )}
       </div>
     );
   }
@@ -54,7 +57,7 @@ export default function BookDetailsPage() {
   const outOfStock = book.stock <= 0;
 
   return (
-    <div className="container py-5 fade-in-up">
+    <div className="container py-5 fade-in-up bn-book-details">
       <nav aria-label="breadcrumb" className="mb-4">
         <ol className="breadcrumb small">
           <li className="breadcrumb-item">
@@ -72,7 +75,7 @@ export default function BookDetailsPage() {
       <div className="bn-card p-4 p-lg-5 mb-5">
         <div className="row g-5 align-items-center">
           <div className="col-md-5 text-center">
-            <div className="p-4 rounded-4" style={{ backgroundColor: 'var(--bn-cream)' }}>
+            <div className="bn-detail-cover p-4 rounded-4">
               <img
                 src={book.cover_image || '/covers/default-cover.svg'}
                 alt={book.title}
@@ -89,7 +92,7 @@ export default function BookDetailsPage() {
           <div className="col-md-7">
             <div className="d-flex flex-wrap gap-2 align-items-center mb-2">
               <Link
-                to={`/books?category=${book.category_slug}`}
+                to={`/books?category=${encodeURIComponent(book.category)}`}
                 className="bn-category-pill"
               >
                 {book.category_name}
@@ -102,6 +105,7 @@ export default function BookDetailsPage() {
                   Bestseller
                 </span>
               )}
+              {book.is_signed && <span className="badge bg-warning-subtle text-warning-emphasis"><i className="fas fa-pen-nib me-1" />Signed edition</span>}
               <span className="bn-rating ms-auto">
                 <i className="fas fa-star me-1" />
                 {Number(book.rating).toFixed(1)} / 5.0

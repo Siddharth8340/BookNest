@@ -1,0 +1,8 @@
+.bn-footer-ui { background: linear-gradient(145deg, #172b4d, #101f38); }
+.bn-footer-ui { border-top: 1px solid rgb(255 255 255 / 8%); }
+.bn-footer-ui p { max-width: 42ch; line-height: 1.75; }
+.bn-footer-ui a { text-decoration-color: transparent; text-underline-offset: 4px; }
+.bn-footer-ui a:hover { text-decoration: underline; text-decoration-color: currentColor; }
+.bn-footer-ui .bn-brand-icon { flex: 0 0 auto; }
+.bn-footer-ui a:focus-visible { outline-color: #f1bd83; }
+.bn-footer-ui li { line-height: 1.5; }

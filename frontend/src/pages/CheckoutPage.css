@@ -1,0 +1,4 @@
+.bn-checkout-page .bn-card { border-radius: 17px; }
+.bn-checkout-page .bn-checkout-summary { position: sticky; top: 100px; }
+.bn-checkout-page input[type="radio"] { accent-color: var(--bn-navy); }
+@media (max-width: 991.98px) { .bn-checkout-page .bn-checkout-summary { position: static; } }

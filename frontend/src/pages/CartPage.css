@@ -1,0 +1,5 @@
+.bn-cart-page .bn-card { border-radius: 16px; }
+.bn-cart-page .bn-cart-row { transition: border-color .2s ease, box-shadow .2s ease; }
+.bn-cart-page .bn-cart-row:hover { border-color: #d9cdbb; box-shadow: var(--bn-shadow-sm); }
+.bn-cart-page .bn-cart-summary { position: sticky; top: 100px; }
+@media (max-width: 991.98px) { .bn-cart-page .bn-cart-summary { position: static; } }

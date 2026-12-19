@@ -7,6 +7,26 @@ const CartContext = createContext(null);
 
 const EMPTY_CART = { items: [], total_items: 0, total_price: '0.00' };
 
+function formatCartItem(item) {
+  return {
+    ...item,
+    id: item.id,
+    book_id: item.book_id ?? item.book?.id,
+    quantity: Number(item.quantity),
+    subtotal: Number(item.subtotal ?? Number(item.book?.price || 0) * Number(item.quantity || 0)),
+    book: item.book ? { ...item.book, price: Number(item.book.price) } : item.book,
+  };
+}
+
+function formatCart(cart) {
+  return {
+    ...cart,
+    items: (cart.items || []).map(formatCartItem),
+    total_items: Number(cart.total_items || 0),
+    total_price: Number(cart.total_price || 0),
+  };
+}
+
 export function CartProvider({ children }) {
   const { isAuthenticated } = useAuth();
   const { showToast } = useToast();
@@ -21,7 +41,7 @@ export function CartProvider({ children }) {
     setCartLoading(true);
     try {
       const { data } = await api.get('/cart/');
-      setCart(data);
+      setCart(formatCart(data));
     } catch {
       setCart(EMPTY_CART);
     } finally {
@@ -39,8 +59,8 @@ export function CartProvider({ children }) {
       return false;
     }
     try {
-      const { data } = await api.post('/cart/add/', { book_id: bookId, quantity });
-      setCart(data);
+      const { data } = await api.post('/cart/add/', { book: bookId, quantity });
+      setCart(formatCart(data));
       showToast('Book added to your shopping cart!', 'success');
       return true;
     } catch (err) {
@@ -52,8 +72,8 @@ export function CartProvider({ children }) {
 
   const updateQuantity = async (itemId, quantity) => {
     try {
-      const { data } = await api.put(`/cart/update/${itemId}/`, { quantity });
-      setCart(data);
+      const { data } = await api.patch(`/cart/items/${itemId}/`, { quantity });
+      setCart(formatCart(data));
       return true;
     } catch (err) {
       const msg = err.response?.data?.detail || 'Could not update quantity.';
@@ -64,8 +84,8 @@ export function CartProvider({ children }) {
 
   const removeFromCart = async (itemId) => {
     try {
-      const { data } = await api.delete(`/cart/remove/${itemId}/`);
-      setCart(data);
+      await api.delete(`/cart/items/${itemId}/`);
+      await fetchCart();
       showToast('Removed book from cart.', 'info');
       return true;
     } catch {
@@ -77,7 +97,7 @@ export function CartProvider({ children }) {
   const clearCart = async () => {
     try {
       const { data } = await api.delete('/cart/clear/');
-      setCart(data);
+      setCart(formatCart(data));
     } catch {
       setCart(EMPTY_CART);
     }
