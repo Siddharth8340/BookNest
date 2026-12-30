@@ -5,7 +5,7 @@ BookNest is a bookstore where readers can browse books, save favourites and plac
 **Live on Vercel**
 [Open the BookNest storefront](https://booknest-online-store.vercel.app/) | [Backend API](https://backend-ten-chi-34.vercel.app/)
 
-[Run locally](#run-locally) · [Demo accounts](#demo-accounts) · [Project map](#project-map) · [API](#api) · [Tests](#tests) · [Deployment](#deployment)
+[Run locally](#run-locally) · [Demo accounts](#demo-accounts) · [Project map](#project-map) · [Django admin](#django-admin-access) · [API](#api) · [Tests](#tests) · [Deployment](#deployment)
 
 ## Run locally
 
@@ -85,7 +85,22 @@ These credentials are for local demos. The login form includes demo autofill. Re
 | Signed in | `/profile`, `/wishlist`, `/cart`, `/checkout`, `/orders`, `/orders/:id`, `/order-confirmation/:id` |
 | Seller | `/seller`, `/seller/books`, `/seller/books/new`, `/seller/books/:id/edit`, `/seller/orders` |
 
-The React `/admin` route is currently inaccessible because [AuthContext](frontend/src/context/AuthContext.jsx) sets `isAdmin` to false. Django's separate [admin site](http://localhost:8000/admin/) uses staff authentication. To create a local administrator, run `.\venv\Scripts\python.exe manage.py createsuperuser` from `backend`.
+## Django admin access
+
+[Deployed admin panel](https://backend-ten-chi-34.vercel.app/admin/) | [Local admin panel](http://localhost:8000/admin/)
+
+Sign in with a staff account that has the required permissions to manage books, wishlists, carts and orders. If you already created a superuser, use the panel connected to the database where you created it.
+
+To create a local superuser after running migrations, start in the repository root and run the following in PowerShell.
+
+```powershell
+cd backend
+.\venv\Scripts\python.exe manage.py createsuperuser
+```
+
+Follow the prompts for your username, email and password. Keep administrator credentials private and out of version control.
+
+The React `/admin` route is currently inaccessible because [AuthContext](frontend/src/context/AuthContext.jsx) sets `isAdmin` to false. Use the Django admin links above.
 
 ## API
 
