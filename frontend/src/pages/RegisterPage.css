@@ -1,3 +1,21 @@
 .bn-register-page .bn-card { border-radius: 22px; box-shadow: 0 20px 55px rgb(23 43 77 / 8%); }
 .bn-register-page .form-label { color: #39404b; }
 .bn-register-page .form-control { min-height: 45px; }
+
+.bn-register-page {
+  background: radial-gradient(ellipse at center,#f9e5cd,transparent 70%);
+}
+.bn-register-page .bn-card {
+  border: 1px solid #ecdac3;
+  border-top: 7px double #bf8543;
+  background: linear-gradient(#fff5e5,white 220px);
+}
+.bn-register-page h2 { font-family: Georgia, serif; color: #543e2c; }
+.bn-register-page h2::before {
+  content: "✦";
+  display: block;
+  color: #a66b27;
+  font-size: 2rem;
+  margin-bottom: .5rem;
+}
+.bn-register-page .form-control:focus { border-color: #bc803c; box-shadow: 0 0 0 .2rem #bc803c22; }

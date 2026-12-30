@@ -47,8 +47,8 @@ export default function SignedBooksStrip() {
       ) : loading ? (
         <div className="bn-signed-loading" aria-label="Loading signed editions"><span /><span /><span /></div>
       ) : books.length ? (
-        <div className="row g-3">
-          {books.map((book) => <div className="col-6 col-lg-2" key={book.id}><BookCard book={book} /></div>)}
+        <div className="bn-signed-row" role="region" aria-labelledby="signed-shelf-title" tabIndex={0}>
+          {books.map((book) => <BookCard key={book.id} book={book} />)}
         </div>
       ) : (
         <div className="bn-signed-join"><p className="mb-0 text-muted">No signed editions are available right now.</p></div>

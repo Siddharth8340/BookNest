@@ -1,3 +1,14 @@
 .bn-profile-page .bn-card { border-radius: 20px; }
 .bn-profile-page .bn-profile-avatar { box-shadow: 0 12px 26px rgb(23 43 77 / 16%); }
 .bn-profile-page .form-label { font-weight: 650; }
+
+.bn-profile-page .col-lg-4 .bn-card {
+  padding-top: 3rem !important;
+  background: repeating-linear-gradient(45deg,#ffffff09 0 8px,transparent 8px 20px) top / 100% 92px no-repeat,
+              linear-gradient(#354c79 92px,white 92px);
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 14px 35px #192c4f14;
+}
+.bn-profile-page .rounded-circle { box-shadow: 0 0 0 6px white,0 7px 18px #212f4938; }
+.bn-profile-page .col-lg-8 .bn-card { border: 0; border-top: 5px solid #8f9eca; border-radius: 18px; }

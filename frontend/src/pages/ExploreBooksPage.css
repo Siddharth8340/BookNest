@@ -10,3 +10,19 @@
   .bn-explore { padding-top: 2rem !important; }
   .bn-explore .bn-filter-panel { padding: 1rem !important; }
 }
+
+.bn-explore .bn-explore-heading {
+  padding: clamp(1.5rem,4vw,3.5rem);
+  border-radius: 24px;
+  background: url('/covers/cosmos.svg') right 6% top 25% / 12% auto no-repeat,
+              url('/covers/deep-work.svg') right 21% bottom 25% / 12% auto no-repeat,
+              linear-gradient(110deg,#172e50,#43659a);
+}
+.bn-explore .bn-explore-heading h1 { color: white; font-family: Georgia, serif; }
+.bn-explore .bn-explore-heading p { color: #d6e6ff !important; }
+.bn-explore-heading > * { max-width: 64%; }
+.bn-explore .bn-filter-panel { border: 0; box-shadow: 0 8px 30px #1b385517; }
+@media(max-width: 767px) {
+  .bn-explore .bn-explore-heading { background: linear-gradient(110deg,#172e50,#43659a); }
+  .bn-explore-heading > * { max-width: none; }
+}

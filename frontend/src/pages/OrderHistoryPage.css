@@ -4,3 +4,18 @@
 .bn-order-history .bn-order-status.shipped { background: #e6efff; color: #244e90; }
 .bn-order-history .bn-order-status.delivered { background: #e4f4e9; color: #267340; }
 .bn-order-history .bn-order-status.cancelled { background: #fde8e7; color: #a93c36; }
+
+.bn-order-history > .flex-column { margin-left: .6rem; border-left: 2px solid #b9c9e2; padding-left: 1.5rem; }
+.bn-order-history .flex-column > .bn-card { position: relative; overflow: visible; border-color: #dde4ee; }
+.bn-order-history .flex-column > .bn-card::before {
+  content: "";
+  position: absolute;
+  top: 1.8rem;
+  left: calc(-1.5rem - 9px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #3d5f91;
+  box-shadow: 0 0 0 5px #dee8fa;
+}
+.bn-order-history .bn-card.text-center { background: linear-gradient(140deg,#e8eef9,white); }

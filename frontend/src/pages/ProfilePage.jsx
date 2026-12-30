@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
+import { useWishlist } from '../context/WishlistContext';
+
+import api from '../services/api';
 import './ProfilePage.css';
 
 export default function ProfilePage() {
@@ -10,6 +13,21 @@ export default function ProfilePage() {
   const { resetLocalCart } = useCart();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const { wishlistItems, wishlistLoading } = useWishlist();
+  const [orderCount, setOrderCount] = useState(null);
+  const [orderError, setOrderError] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setOrderCount(null);
+    setOrderError(false);
+    api.get('/orders/', { signal: controller.signal })
+      .then(({ data }) => setOrderCount(data.length))
+      .catch(() => {
+        if (!controller.signal.aborted) setOrderError(true);
+      });
+    return () => controller.abort();
+  }, [user?.id]);
 
   const [formData, setFormData] = useState({
     first_name: user?.first_name || '',
@@ -74,15 +92,15 @@ export default function ProfilePage() {
                 : 'Reader Account'}
             </span>
 
-            <div className="row g-2 mt-4 pt-3 border-top">
-              <div className="col-6">
-                <div className="fw-bold fs-5">{user?.orders_count ?? 0}</div>
+            <div className="row g-0 mt-4 pt-3 border-top">
+              <Link to="/orders" className="col-6 border-end text-decoration-none">
+                <div className="fw-bold fs-5">{orderError ? '—' : orderCount ?? '…'}</div>
                 <div className="text-muted small">Orders</div>
-              </div>
-              <div className="col-6">
-                <div className="fw-bold fs-5">{user?.wishlist_count ?? 0}</div>
+              </Link>
+              <Link to="/wishlist" className="col-6 text-decoration-none">
+                <div className="fw-bold fs-5">{wishlistLoading ? '…' : wishlistItems.length}</div>
                 <div className="text-muted small">Wishlist</div>
-              </div>
+              </Link>
             </div>
 
             <div className="d-grid gap-2 mt-4">
@@ -91,12 +109,6 @@ export default function ProfilePage() {
                   Open Seller Dashboard
                 </Link>
               )}
-              <Link to="/orders" className="btn btn-bn-outline btn-sm">
-                View Order History
-              </Link>
-              <Link to="/wishlist" className="btn btn-bn-outline btn-sm">
-                View Saved Wishlist
-              </Link>
               <button
                 type="button"
                 className="btn btn-outline-danger btn-sm"

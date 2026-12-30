@@ -31,6 +31,7 @@ export default function SellerDashboardPage() {
   const [categories, setCategories] = useState([]);
   const [orders, setOrders] = useState([]);
   const [bookSearch, setBookSearch] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
   const [bookPage, setBookPage] = useState(1);
   const [bookPageInfo, setBookPageInfo] = useState({ count: 0, total_pages: 1 });
 
@@ -50,6 +51,7 @@ export default function SellerDashboardPage() {
       setStats(statsRes.data);
       setBooks(booksRes.data.results || booksRes.data);
       setBookPageInfo({ count: booksRes.data.count ?? booksRes.data.length ?? 0, total_pages: booksRes.data.total_pages ?? 1 });
+      setAppliedSearch(search);
       setBookPage(page);
       setCategories(catsRes.data);
       setOrders(ordersRes.data);
@@ -123,19 +125,37 @@ export default function SellerDashboardPage() {
     navigate(`/seller/books/${book.id}/edit`);
   };
 
+  const [preview, setPreview] = useState('');
+  useEffect(() => {
+    if (!bookForm.cover_file) {
+      setPreview('');
+      return;
+    }
+    const url = URL.createObjectURL(bookForm.cover_file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [bookForm.cover_file]);
+
   const handleSaveBook = async (e) => {
     e.preventDefault();
     try {
+      let payload = bookForm;
+      let options;
+      if (bookForm.cover_file) {
+        payload = new FormData();
+        Object.entries(bookForm).forEach(([key, value]) => payload.append(key, value));
+        options = { headers: { 'Content-Type': 'multipart/form-data' } };
+      }
       if (editingBookId) {
-        await api.patch(`/seller/books/${editingBookId}/`, bookForm);
+        await api.patch(`/seller/books/${editingBookId}/`, payload, options);
         showToast('Book listing updated!', 'success');
       } else {
-        await api.post('/seller/books/', bookForm);
+        await api.post('/seller/books/', payload, options);
         showToast('Book listed in BookNest!', 'success');
       }
       setShowBookForm(false);
       navigate('/seller/books');
-      loadSellerData(bookPage, bookSearch);
+      loadSellerData(bookPage, appliedSearch);
     } catch (err) {
       const data = err.response?.data;
       const firstErr =
@@ -146,12 +166,17 @@ export default function SellerDashboardPage() {
     }
   };
 
+  const clearBookSearch = () => {
+    setBookSearch('');
+    if (appliedSearch) loadSellerData(1, '');
+  };
+
   const handleDeleteBook = async (bookId, title) => {
     if (!window.confirm(`Remove "${title}" from your listings?`)) return;
     try {
       await api.delete(`/seller/books/${bookId}/`);
       showToast('Book listing deleted.', 'info');
-      loadSellerData(bookPage, bookSearch);
+      loadSellerData(bookPage, appliedSearch);
     } catch {
       showToast('Could not delete book listing.', 'error');
     }
@@ -160,7 +185,7 @@ export default function SellerDashboardPage() {
   const handleOrderStatusChange = async (orderId, newStatus) => {
     try {
       await api.patch(`/seller/orders/${orderId}/`, { status: newStatus });
-      await loadSellerData(bookPage, bookSearch);
+      await loadSellerData(bookPage, appliedSearch);
       showToast('Order status updated.', 'success');
     } catch (err) {
       showToast(err.response?.data?.detail || 'Could not update order status.', 'error');
@@ -231,7 +256,7 @@ export default function SellerDashboardPage() {
                 <h3 className="mb-0">₹{Number(stats.total_revenue).toFixed(2)}</h3>
               </div>
               <div className="bn-stat-icon bg-success-subtle text-success">
-                <i className="fas fa-dollar-sign" />
+                <i className="fas fa-indian-rupee-sign" />
               </div>
             </div>
           </div>
@@ -268,7 +293,7 @@ export default function SellerDashboardPage() {
           </div>
           <div className="col-12">
             <section className="bn-card p-4" aria-labelledby="ship-list-title"><span className="bn-seller-kicker">Action needed</span><h2 className="h5 mb-3" id="ship-list-title">Still to ship</h2>
-              {(stats.still_to_ship || []).length ? (stats.still_to_ship || []).map((order) => <div className="bn-top-book" key={order.id}><span>Order {order.order_number} · {order.full_name}</span><strong>{order.items?.filter((item) => item.seller === user?.id && item.status !== 'delivered').length || 0} item(s)</strong></div>) : <p className="text-muted mb-0">You&apos;re all caught up.</p>}
+              {(stats.still_to_ship || []).length ? (stats.still_to_ship || []).map((order) => <div className="bn-top-book" key={order.id}><span>Order {order.order_number} Â· {order.full_name}</span><strong>{order.items?.filter((item) => item.seller === user?.id && item.status !== 'delivered').length || 0} item(s)</strong></div>) : <p className="text-muted mb-0">You&apos;re all caught up.</p>}
             </section>
           </div>
         </div>
@@ -315,11 +340,33 @@ export default function SellerDashboardPage() {
       {/* Books Table */}
       {activeTab === 'books' && (
         <div className="bn-card p-4">
-          <form className="d-flex gap-2 mb-3" onSubmit={(event) => { event.preventDefault(); loadSellerData(1, bookSearch); }}>
-            <input className="form-control" value={bookSearch} onChange={(event) => setBookSearch(event.target.value)} placeholder="Search your books by title or author" aria-label="Search your books" />
+          <form className="d-flex gap-2 mb-3" role="search" onSubmit={(event) => {
+            event.preventDefault();
+            loadSellerData(1, bookSearch.trim());
+          }}>
+            <div className="position-relative flex-grow-1" style={{ minWidth: 0 }}>
+              <input className="form-control pe-5 h-100" value={bookSearch}
+                onChange={(event) => setBookSearch(event.target.value)}
+                placeholder="Search by title, author or category" aria-label="Search by title, author or category" />
+              {(bookSearch || appliedSearch) && (
+                <button type="button" aria-label="Clear search" title="Clear search"
+                  className="btn position-absolute end-0 top-50 translate-middle-y text-secondary"
+                  onClick={clearBookSearch}>
+                  <i className="fas fa-xmark" aria-hidden="true" />
+                </button>
+              )}
+            </div>
             <button className="btn btn-bn-outline" type="submit">Search</button>
           </form>
-          {books.length === 0 ? (
+          {books.length === 0 && appliedSearch ? (
+            <div className="text-center py-5" role="status">
+              <i className="fas fa-magnifying-glass fa-2x text-muted mb-3" aria-hidden="true" />
+              <h4 className="text-break">No books found for “{appliedSearch}”</h4>
+              <button type="button" className="btn btn-bn-outline mt-2" onClick={clearBookSearch}>
+                Show all books
+              </button>
+            </div>
+          ) : books.length === 0 ? (
             <div className="text-center py-5">
               <i className="fas fa-book-medical fa-3x text-muted mb-3" />
               <h4>No books listed yet</h4>
@@ -346,7 +393,7 @@ export default function SellerDashboardPage() {
                 <tbody>
                   {books.map((book) => (
                     <tr key={book.id}>
-                      <td className="fw-semibold">{book.title}</td>
+                      <td className="fw-semibold"><img className="me-2 rounded" width="36" height="52" src={book.image_url || '/covers/default-cover.svg'} alt="" />{book.title}</td>
                       <td>{book.author}</td>
                       <td>
                       <span className="bn-category-pill">{book.category}</span>
@@ -387,10 +434,10 @@ export default function SellerDashboardPage() {
           )}
           {bookPageInfo.count > 0 && (
             <div className="d-flex justify-content-between align-items-center mt-3">
-              <small className="text-muted">{bookPageInfo.count} listing(s) · Page {bookPage} of {bookPageInfo.total_pages}</small>
+              <small className="text-muted">{bookPageInfo.count} {bookPageInfo.count === 1 ? 'listing' : 'listings'} &middot; Page {bookPage} of {bookPageInfo.total_pages}</small>
               <div className="d-flex gap-2">
-                <button type="button" className="btn btn-sm btn-bn-outline" disabled={bookPage <= 1} onClick={() => loadSellerData(bookPage - 1, bookSearch)}>Previous</button>
-                <button type="button" className="btn btn-sm btn-bn-outline" disabled={bookPage >= bookPageInfo.total_pages} onClick={() => loadSellerData(bookPage + 1, bookSearch)}>Next</button>
+                <button type="button" className="btn btn-sm btn-bn-outline" disabled={bookPage <= 1} onClick={() => loadSellerData(bookPage - 1, appliedSearch)}>Previous</button>
+                <button type="button" className="btn btn-sm btn-bn-outline" disabled={bookPage >= bookPageInfo.total_pages} onClick={() => loadSellerData(bookPage + 1, appliedSearch)}>Next</button>
               </div>
             </div>
           )}
@@ -528,16 +575,51 @@ export default function SellerDashboardPage() {
                         <option value="Out of Stock">Out of Stock</option>
                       </select>
                     </div>
-                    <div className="col-md-6">
-                      <label className="form-label small fw-semibold">Image Address</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        value={bookForm.image_url}
-                        onChange={(e) =>
-                          setBookForm({ ...bookForm, image_url: e.target.value })
-                        }
-                      />
+                    <div className="col-12">
+                      <div className="d-flex flex-column flex-sm-row align-items-center gap-3 p-3 rounded-4 bg-success-subtle">
+                        <img key={preview || bookForm.image_url}
+                          src={preview || bookForm.image_url || '/covers/default-cover.svg'}
+                          alt="Book cover preview" width="105" height="155"
+                          className="object-fit-contain shadow rounded bg-white"
+                          referrerPolicy="no-referrer"
+                          onError={(event) => { event.currentTarget.src = '/covers/default-cover.svg'; }}
+                        />
+                        <div className="w-100" style={{ minWidth: 0 }}>
+                          <label htmlFor="cover-file" className="form-label fw-semibold">Book cover</label>
+                          <input id="cover-file" className="form-control" type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={(event) => {
+                              const file = event.target.files[0];
+                              event.target.value = '';
+                              if (!file) return;
+                              if (file.size > 5 * 1024 * 1024) {
+                                showToast('Choose a cover under 5 MB.', 'error');
+                                return;
+                              }
+                              setBookForm({ ...bookForm, cover_file: file });
+                            }}
+                          />
+                          <div className="form-text">JPEG, PNG or WebP up to 5 MB</div>
+                          {bookForm.cover_file ? (
+                            <button type="button" className="btn btn-link p-0 text-danger text-break"
+                              onClick={() => {
+                                const next = { ...bookForm };
+                                delete next.cover_file;
+                                setBookForm(next);
+                              }}>
+                              Remove {bookForm.cover_file.name}
+                            </button>
+                          ) : (
+                            <>
+                              <label htmlFor="cover-url" className="form-label small mt-2">Or paste an image address</label>
+                              <input id="cover-url" className="form-control" placeholder="https://"
+                                value={bookForm.image_url}
+                                onChange={(event) => setBookForm({ ...bookForm, image_url: event.target.value })}
+                              />
+                            </>
+                          )}
+                        </div>
+                      </div>
                     </div>
                     <div className="col-12">
                       <label className="form-label small fw-semibold">Description *</label>

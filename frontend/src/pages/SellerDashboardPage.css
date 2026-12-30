@@ -18,3 +18,13 @@
 .bn-status-dot-shipped { background: #5284d3; }
 .bn-status-dot-delivered { background: #35a66a; }
 .bn-status-dot-cancelled { background: #d05c5c; }
+
+.bn-seller-dashboard > .d-flex:first-child {
+  background: repeating-linear-gradient(90deg,#28685a 0 32px,#377b69 32px 64px) top / 100% 13px no-repeat,#e2f3eb;
+  padding: 2.1rem 1.6rem 1.4rem;
+  border-radius: 18px;
+}
+.bn-seller-dashboard h1 { color: #174d40; overflow-wrap: anywhere; font-family: Georgia,serif; }
+.bn-seller-dashboard .bn-stat-card { border: 0; border-bottom: 4px solid #70b29c; box-shadow: 0 5px 14px #134c3d0f; }
+.bn-seller-dashboard .bn-seller-kicker { color: #216957; }
+.bn-seller-dashboard .bn-card { border-color: #d2e5df; border-radius: 16px; }

@@ -62,3 +62,18 @@
   .bn-home .bn-home-api-error { align-items: flex-start; flex-wrap: wrap; }
   .bn-home .bn-home-api-error .btn { margin-left: 1.5rem; }
 }
+
+.bn-home .bn-hero h1 {
+  font: 500 clamp(2.6rem, 5vw, 4.6rem)/1.04 Georgia, serif;
+  max-width: 15ch;
+  color: #fff6df;
+}
+.bn-home .bn-hero-book-stack {
+  padding: 15% 4% 6%;
+  background: radial-gradient(ellipse at bottom, #f9cc8344, transparent 72%);
+  border-bottom: 7px solid #eac591;
+  box-shadow: 0 16px 12px -14px #081833;
+  transform: none;
+}
+.bn-home .bn-hero-mini-cover:nth-child(2) { transform: translateY(-12%) scale(1.16); }
+.bn-home .bn-section-heading h2 { font-family: Georgia, serif; }

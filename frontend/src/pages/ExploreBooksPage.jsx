@@ -44,6 +44,7 @@ export default function ExploreBooksPage() {
     if (author) params.set('author', author);
     if (rating) params.set('rating', rating);
     params.set('page', page);
+    params.set('page_size', '12');
 
     api
       .get(`/books/?${params.toString()}`)

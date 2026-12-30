@@ -1,2 +1,12 @@
 .bn-admin-dashboard .bn-card { border-radius: 18px; }
 .bn-admin-dashboard .table thead th { color: #64748b; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; }
+
+.bn-admin-dashboard > .d-flex:first-child {
+  padding: 1.8rem;
+  background: repeating-linear-gradient(125deg,transparent 0 25px,#ffffff08 25px 26px),linear-gradient(110deg,#151f36,#354d7b);
+  border-radius: 18px;
+}
+.bn-admin-dashboard h1 { color: white; font-size: clamp(1.35rem,3vw,2rem); }
+.bn-admin-dashboard .nav-pills { background: #e4eaf5; padding: .65rem; border-radius: 14px; }
+.bn-admin-dashboard .bn-stat-card { border: 0; border-left: 4px solid #496598; border-radius: 8px; }
+.bn-admin-dashboard .table th { background: #ecf1fa; color: #263a59; font-size: .82rem; }

@@ -1,3 +1,19 @@
 .bn-categories-page h1 { letter-spacing: -.04em; }
 .bn-categories-page .row > [class*="col-"] { display: flex; }
 .bn-categories-page .bn-category-card { width: 100%; }
+
+.bn-categories-page > .mb-4 { text-align: center; padding-block: 1rem; }
+.bn-categories-page h1 { font-family: Georgia, serif; }
+.bn-categories-page .row > * { --paper: #e6efff; --spine: #436398; }
+.bn-categories-page .row > :nth-child(4n+2) { --paper: #fff0d9; --spine: #995219; }
+.bn-categories-page .row > :nth-child(4n+3) { --paper: #e3f4eb; --spine: #246852; }
+.bn-categories-page .row > :nth-child(4n) { --paper: #f2eafd; --spine: #754492; }
+.bn-categories-page .bn-category-card {
+  background: linear-gradient(125deg,var(--paper),white);
+  border: 0;
+  border-left: 7px solid var(--spine);
+  border-radius: 5px 20px 20px 5px;
+  box-shadow: 0 5px 0 white, 0 6px 0 #d2d9e6;
+}
+.bn-categories-page .bn-category-icon { color: var(--spine); background: white; }
+.bn-categories-page .bn-category-card:hover { box-shadow: 0 10px 24px #273e6124; }

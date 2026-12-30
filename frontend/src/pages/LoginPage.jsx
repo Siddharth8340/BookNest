@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -86,23 +86,18 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="container py-5 fade-in-up bn-login-page">
-      <div className="row justify-content-center">
-        <div className="col-md-7 col-lg-5">
-          <div className="bn-card p-4 p-md-5">
-            <div className="text-center mb-4">
-              <div
-                className="bn-brand-icon mx-auto mb-3"
-                style={{ width: 52, height: 52, fontSize: '1.35rem' }}
-              >
-                <i className="fas fa-book-open" />
-              </div>
-              <h2 className="mb-1">Welcome Back</h2>
-              <p className="text-muted small mb-0">
-                Choose your account type and sign in to BookNest
-              </p>
-            </div>
-
+    <div className="bn-login-page fade-in-up">
+      <div className="login-spread">
+        <aside className="login-library">
+          <div className="library-label"><i className="fas fa-book-open" /> BookNest</div>
+          <p>{role === 'seller' ? <>Give your books<br /><em>a new home.</em></> : <>Find your next<br /><em>great read.</em></>}</p>
+          <div className="library-shelf" aria-hidden="true">
+            <img src="/covers/great-gatsby.svg" alt="" />
+            <img src="/covers/the-alchemist.svg" alt="" />
+            <img src="/covers/midnight-library.svg" alt="" />
+          </div>
+        </aside>
+        <div className="login-controls">
             {/* Role Selector Tabs: Buyer vs Seller */}
             <div
               className="d-grid gap-2 mb-4 p-1 rounded-3"
@@ -123,7 +118,7 @@ export default function LoginPage() {
                 }`}
                 onClick={() => handleRoleSwitch('buyer')}
               >
-                <i className="fas fa-bag-shopping me-2" />
+                <i className="fas fa-book-open me-2" />
                 Reader Login
               </button>
               <button
@@ -141,8 +136,8 @@ export default function LoginPage() {
             </div>
 
             <div className="bn-login-intro mb-4">
-              <h2 className="h4 mb-1">{role === 'seller' ? 'Sign in to Seller Hub' : 'Sign in as Reader'}</h2>
-              <p className="text-muted small mb-0">{role === 'seller' ? 'Access your book listings, seller orders, and sales dashboard.' : 'Enter your BookNest username and password to continue.'}</p>
+              <h2 className="h4 mb-1">{role === 'seller' ? 'Sign in to Seller Hub' : 'Reader sign in'}</h2>
+              <p className="text-muted small mb-0">{role === 'seller' ? 'Access your book listings, seller orders, and sales dashboard.' : 'Welcome back to your bookshelf.'}</p>
             </div>
 
             {error && (
@@ -154,11 +149,11 @@ export default function LoginPage() {
 
             <form onSubmit={handleSubmit} noValidate>
               <div className="mb-3">
-                <label className="form-label fw-semibold small">
+                <label htmlFor="login-username" className="form-label fw-semibold small">
                   {role === 'seller' ? 'Seller Username' : 'Reader Username'}
                 </label>
                 <input
-                  type="text"
+                  id="login-username" autoComplete="username" type="text"
                   className="form-control"
                   placeholder={
                     role === 'seller'
@@ -177,7 +172,7 @@ export default function LoginPage() {
                 <label htmlFor="login-password" className="form-label fw-semibold small">Password</label>
                 <div className="input-group">
                   <input
-                    id="login-password"
+                    id="login-password" autoComplete="current-password"
                     type={showPassword ? 'text' : 'password'}
                     className="form-control"
                     placeholder="Enter your password"
@@ -234,7 +229,7 @@ export default function LoginPage() {
                 <code>{role === 'seller' ? 'Priya' : 'Arjun'} / secret123</code>
               </div>
               <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => handleQuickFill(role)}>
-                Fill
+                Autofill
               </button>
             </div>
 
@@ -249,7 +244,6 @@ export default function LoginPage() {
                 Register as {role === 'seller' ? 'Seller' : 'Reader'}
               </Link>
             </p>
-          </div>
         </div>
       </div>
     </div>

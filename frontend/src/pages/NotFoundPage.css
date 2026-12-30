@@ -2,3 +2,12 @@
 .bn-not-found-mark { display: grid; width: 82px; height: 82px; margin-bottom: 1.5rem; place-items: center; border-radius: 26px; background: #efe8dc; color: #172b4d; font-size: 2rem; transform: rotate(-5deg); }
 .bn-not-found-kicker { margin-bottom: .4rem; color: #a86a27; font-size: .76rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .bn-not-found h1 { max-width: 15ch; font-size: clamp(2rem, 6vw, 3.3rem); }
+
+.bn-not-found { background: radial-gradient(ellipse at center,#f8e5c5,transparent 68%); }
+.bn-not-found .bn-not-found-mark {
+  background: #213c64;
+  color: #ffdb95;
+  box-shadow: 5px 5px white, 9px 9px #b77948;
+}
+.bn-not-found h1 { font-family: Georgia, serif; color: #213c64; }
+.bn-not-found .bn-not-found-kicker { color: #784717; }

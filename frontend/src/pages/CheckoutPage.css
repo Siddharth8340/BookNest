@@ -2,3 +2,21 @@
 .bn-checkout-page .bn-checkout-summary { position: sticky; top: 100px; }
 .bn-checkout-page input[type="radio"] { accent-color: var(--bn-navy); }
 @media (max-width: 991.98px) { .bn-checkout-page .bn-checkout-summary { position: static; } }
+
+.bn-checkout-page .bn-card { border: 1px solid #d0e3dc; border-radius: 20px; }
+.bn-checkout-page .bn-checkout-summary { background: #eef8f4; border-top: 5px solid #327863; }
+.bn-checkout-page form h5, .bn-checkout-page .col-lg-7 h5 { color: #205442; }
+.bn-checkout-page .form-control:focus { box-shadow: 0 0 0 .2rem #39836c21; border-color: #39836c; }
+.bn-checkout-page .col-lg-7 h5::before {
+  content: "1";
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-right: .6rem;
+  background: #225c4c;
+  border-radius: 50%;
+  color: white;
+  font-size: .9rem;
+}
+.bn-checkout-page .col-lg-7 form h5::before { content: "2"; }

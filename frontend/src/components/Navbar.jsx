@@ -204,16 +204,6 @@ function Navbar() {
                         Order History
                       </Link>
                     </li>
-                    <li>
-                      <Link
-                        className="dropdown-item py-2"
-                        to="/wishlist"
-                        onClick={closeMenus}
-                      >
-                        <i className="fas fa-heart me-2 text-muted" />
-                        Wishlist
-                      </Link>
-                    </li>
                     {isSeller && (
                       <li>
                         <Link
@@ -255,16 +245,6 @@ function Navbar() {
                     </li>
                   </ul>
                 </div>
-
-                <button
-                  type="button"
-                  className="btn btn-outline-danger btn-sm"
-                  onClick={handleLogout}
-                  title="Logout"
-                >
-                  <i className="fas fa-sign-out-alt me-1" />
-                  Logout
-                </button>
               </div>
             ) : (
               <>

@@ -1,3 +1,13 @@
 .bn-order-detail .bn-card { border-radius: 22px; box-shadow: 0 20px 55px rgb(23 43 77 / 7%); }
 .bn-order-detail .table > :not(caption) > * > * { padding: .85rem .65rem; }
 .bn-order-detail .table thead th { color: #656b73; font-size: .78rem; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+
+.bn-order-detail > .bn-card {
+  background: linear-gradient(#e1f7ed,white 280px);
+  border: 0;
+  border-top: 6px solid #308665;
+  box-shadow: 0 20px 48px #17523918;
+}
+.bn-order-detail h1 { font-family: Georgia,serif; color: #18553e; }
+.bn-order-detail .rounded-circle { box-shadow: 0 0 0 8px white,0 0 0 10px #bdddcf; }
+.bn-order-detail .text-center:first-child { padding-bottom: 1.3rem; border-bottom: 2px dashed #b3d7c6; }
