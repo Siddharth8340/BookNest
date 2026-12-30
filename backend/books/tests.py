@@ -22,6 +22,36 @@ class BookNestFlowTests(APITestCase):
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {response.data['access']}")
         return response.data
 
+    def test_seller_cover_upload(self):
+        from io import BytesIO
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+
+        self.client.force_authenticate(self.seller)
+        photo = BytesIO()
+        Image.new('RGB', (80, 120), 'blue').save(photo, 'PNG')
+        with TemporaryDirectory() as folder, self.settings(MEDIA_ROOT=Path(folder)):
+            response = self.client.post('/api/seller/books/', {
+                'title': 'Cover test', 'author': 'Writer', 'price': '100.00',
+                'category': 'Fiction', 'image_url': '', 'is_signed': 'false',
+                'cover_file': SimpleUploadedFile('photo.png', photo.getvalue(), 'image/png'),
+            }, format='multipart')
+            self.assertEqual(response.status_code, 201, response.data)
+            pk = response.data['id']
+            url = response.data['image_url']
+            bad = self.client.patch(f'/api/seller/books/{pk}/', {
+                'cover_file': SimpleUploadedFile('bad.png', b'bad', 'image/png')
+            }, format='multipart')
+            self.assertEqual(bad.status_code, 400)
+            self.client.force_authenticate(None)
+            self.assertEqual(self.client.get(f'/api/books/{pk}/').data['cover_image'], url)
+            cover = self.client.get(url)
+            self.assertEqual(cover.status_code, 200)
+            self.assertEqual(Image.open(BytesIO(b''.join(cover.streaming_content))).size, (80, 120))
+            cover.close()
+
     def test_books_pagination_filters_and_signed_access(self):
         page = self.client.get('/api/books/')
         self.assertEqual(page.status_code, status.HTTP_200_OK)

@@ -63,13 +63,13 @@ class SellerBookListCreateView(APIView):
         queryset = Book.objects.filter(seller=request.user)
         search = request.query_params.get('search', '').strip()
         if search:
-            queryset = queryset.filter(Q(title__icontains=search) | Q(author__icontains=search))
+            queryset = queryset.filter(Q(title__icontains=search) | Q(category__icontains=search) | Q(author__icontains=search))
         paginator = BookPagination()
         page = paginator.paginate_queryset(queryset, request, view=self)
         return paginator.get_paginated_response(SellerBookSerializer(page, many=True).data)
 
     def post(self, request):
-        serializer = SellerBookSerializer(data=request.data)
+        serializer = SellerBookSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         book = serializer.save(seller=request.user)
         return Response(SellerBookSerializer(book).data, status=status.HTTP_201_CREATED)
@@ -85,7 +85,7 @@ class SellerBookDetailView(APIView):
         return Response(SellerBookSerializer(self._owned(request, pk)).data)
 
     def patch(self, request, pk):
-        serializer = SellerBookSerializer(self._owned(request, pk), data=request.data, partial=True)
+        serializer = SellerBookSerializer(self._owned(request, pk), data=request.data, partial=True, context={'request': request})
         serializer.is_valid(raise_exception=True)
         return Response(SellerBookSerializer(serializer.save()).data)
 

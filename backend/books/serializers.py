@@ -1,3 +1,8 @@
+from io import BytesIO
+from uuid import uuid4
+from django.conf import settings
+from django.urls import reverse
+from PIL import Image, ImageOps
 from django.utils.text import slugify
 from rest_framework import serializers
 from .models import Book, Wishlist
@@ -48,13 +53,45 @@ class BookSerializer(serializers.ModelSerializer):
 
 
 class SellerBookSerializer(BookSerializer):
+    cover_file = serializers.FileField(write_only=True, required=False)
+
+    def validate_cover_file(self, upload):
+        if upload.size > 5 * 1024 * 1024:
+            raise serializers.ValidationError('Choose a cover under 5 MB.')
+        try:
+            with Image.open(upload, formats=['JPEG', 'PNG', 'WEBP']) as image:
+                if image.width * image.height > 20000000:
+                    raise serializers.ValidationError('Choose a cover under 20 megapixels.')
+                image.thumbnail((1000, 1500))
+                output = BytesIO()
+                ImageOps.exif_transpose(image).convert('RGB').save(output, 'JPEG', quality=90)
+                return output.getvalue()
+        except (OSError, ValueError, Image.DecompressionBombError):
+            raise serializers.ValidationError('Choose a valid JPEG, PNG or WebP cover.')
+
+    def save(self, **kwargs):
+        photo = self.validated_data.pop('cover_file', None)
+        if photo is None:
+            return super().save(**kwargs)
+        key = uuid4()
+        path = settings.MEDIA_ROOT / 'covers' / f'{key}.jpg'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        url = reverse('book-cover', args=[key])
+        kwargs['imageUrl'] = self.context['request'].build_absolute_uri(url)
+        try:
+            path.write_bytes(photo)
+            return super().save(**kwargs)
+        except Exception:
+            path.unlink(missing_ok=True)
+            raise
+
     image_url = serializers.CharField(source='imageUrl', required=False, allow_blank=True)
 
     class Meta(BookSerializer.Meta):
-        fields = tuple('image_url' if field == 'imageUrl' else field for field in BookSerializer.Meta.fields)
+        fields = tuple('image_url' if field == 'imageUrl' else field for field in BookSerializer.Meta.fields) + ('cover_file',)
 
     def to_internal_value(self, data):
-        normalized = data.copy()
+        normalized = data.dict() if hasattr(data, 'dict') else data.copy()
         if 'image_url' not in normalized and 'cover_image' in normalized:
             normalized['image_url'] = normalized.pop('cover_image')
         if 'image_url' not in normalized and 'imageUrl' in normalized:

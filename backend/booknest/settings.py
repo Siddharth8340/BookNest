@@ -159,3 +159,5 @@ else:
     ]
 
 CORS_ALLOW_CREDENTIALS = True
+
+MEDIA_ROOT = BASE_DIR / 'media'
