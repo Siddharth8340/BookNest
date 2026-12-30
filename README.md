@@ -2,6 +2,9 @@
 
 BookNest is a bookstore where readers can browse books, save favourites and place demo orders. Sellers can list books, upload covers and track fulfilment. The React frontend talks to a Django REST API.
 
+**Live on Vercel**
+[Open the BookNest storefront](https://booknest-online-store.vercel.app/) | [Backend API](https://backend-ten-chi-34.vercel.app/)
+
 [Run locally](#run-locally) · [Demo accounts](#demo-accounts) · [Project map](#project-map) · [API](#api) · [Tests](#tests) · [Deployment](#deployment)
 
 ## Run locally
